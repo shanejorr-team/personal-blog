@@ -134,6 +134,7 @@ With 100+ photos (~15GB) and regular deployments, the **GitHub Team plan is requ
 │   │   ├── Breadcrumbs.astro
 │   │   ├── DarkModeToggle.astro
 │   │   ├── Lightbox.astro   # Photo lightbox with auto-initialization
+│   │   ├── CardCarousel.astro  # One-at-a-time image carousel that opens the Lightbox
 │   │   └── PhotoGridItem.astro  # Reusable photo grid button component
 │   ├── content/
 │   │   ├── config.ts        # Content collection schemas
@@ -286,6 +287,29 @@ The `InlineFigure` component provides:
 - Proper `sizes` attribute for optimal browser image selection
 
 **Note:** Images are co-located with the post for easier management. Each post folder contains the MDX file and all its illustrations. The slug is derived from the folder name.
+
+**Image carousel with lightbox (MDX):**
+
+For a set of tall, text-heavy images (e.g. story cards), `CardCarousel` shows one image at a time in a swipeable carousel with previous/next and enlarge buttons. Clicking an image or the enlarge button opens the site Lightbox, where the arrows scroll through the whole set. The Lightbox shows no caption block for these images, and they get the freed height.
+
+```jsx
+import CardCarousel from '../../../components/CardCarousel.astro';
+import card1 from './01-intro.png';
+import card2 from './02-stats.png';
+
+<CardCarousel
+  label="My cards"
+  cards={[
+    { src: card1, alt: 'Description of card 1' },
+    { src: card2, alt: 'Description of card 2' },
+  ]}
+/>
+```
+
+- Slides are `.photo-grid-item` buttons, so the Lightbox groups them by `data-group` the same way portfolio photos work. Lightbox and LQIP images use the portfolio settings (WebP, 90%), but are never upscaled past the original width.
+- The carousel is at most 340px wide (and short enough to fit 62% of the viewport height); the frame takes the first image's aspect ratio.
+- `CardCarousel` renders its own `<Lightbox />`: use one per page, and not on a page that already includes `<Lightbox />`.
+- Example: `src/content/writings/2026-12-05-claude-wrapped/`.
 
 **Data analysis posts:** Any data analysis for Writings/Other Writings posts should be conducted in Python. Visualizations should be created with Altair, with exported chart artifacts/specs suitable for embedding in the Astro site. Prefer Altair/Vega-Lite interactivity for tooltips, parameter controls, dropdowns, and similar article-friendly controls.
 
@@ -522,6 +546,12 @@ Use `PhotoGridItem.astro` for consistent photo grid buttons across all portfolio
 
 The component renders a button with all required data attributes for lightbox auto-initialization.
 
+**Lightbox options and events:**
+
+- `data-lightbox-hide-details="true"` on a grid button hides the caption block for that image and lets the image use the freed height (`calc(100dvh - 140px)` instead of 70vh). `CardCarousel` sets it.
+- Closing the Lightbox dispatches a `lightbox:close` event on `document` with `detail.index`, the last image viewed. `CardCarousel` uses it to show that image after the Lightbox closes.
+- The Lightbox resets margins on its images, so it works inside post content, where `.prose img` adds margins.
+
 **Key Principle:** All portfolio pages preserve native aspect ratios using justified grid layout. Journal and writings listing pages use fixed aspect ratios with `object-fit: cover` for clean thumbnails. Full images always visible in lightbox with proper aspect ratios.
 
 ### Image Quality Settings
@@ -542,6 +572,7 @@ All images are optimized at build time with high quality settings appropriate fo
 - Portfolio grid: `src/components/PhotoGridItem.astro`
 - Hero images: `src/pages/journal/[slug].astro` and `src/pages/writings/[slug].astro`
 - Inline images: `src/components/InlineFigure.astro`
+- Card carousel (slides and lightbox): `src/components/CardCarousel.astro`
 
 ### Dark Mode
 - Implemented with Tailwind's `dark:` classes

@@ -98,6 +98,26 @@ More narrative text here.
 - High quality (90%) for crisp photography display
 - Proper `sizes` attribute for optimal browser image selection
 
+### Image Carousels in Posts
+
+For a set of tall, text-heavy images such as story cards, use `CardCarousel`. It shows one image at a time; clicking an image or the enlarge button opens the Lightbox, which scrolls through the whole set with no captions.
+
+```mdx
+import CardCarousel from '../../../components/CardCarousel.astro';
+import card1 from './01-intro.png';
+import card2 from './02-stats.png';
+
+<CardCarousel
+  label="My cards"
+  cards={[
+    { src: card1, alt: 'Description of card 1' },
+    { src: card2, alt: 'Description of card 2' },
+  ]}
+/>
+```
+
+Use one `CardCarousel` per page (it renders its own Lightbox). Example: `src/content/writings/2026-12-05-claude-wrapped/`.
+
 ### Images
 
 - **Portfolio photos**: `src/photography/{category}/` (nature, street, concert)
@@ -209,6 +229,7 @@ See [CLAUDE.md](./CLAUDE.md) for detailed image specifications.
 src/
 ├── components/
 │   ├── Lightbox.astro         # Photo lightbox with auto-initialization
+│   ├── CardCarousel.astro     # One-at-a-time image carousel that opens the Lightbox
 │   └── PhotoGridItem.astro    # Reusable photo grid button
 ├── content/
 │   ├── photography-journal/   # Travel photo stories (folder-per-post)

@@ -1,0 +1,37 @@
+---
+title: "My 2026 Claude Wrapped"
+description: "I told Claude to examine and summarize my personal Claude usage and then create my Claude Wrapped. Enjoy!"
+date: 2026-12-05
+featuredImage: ./featured.png
+tags: ["tech", "AI", "Claude"]
+draft: false
+---
+
+import CardCarousel from '../../../components/CardCarousel.astro';
+import intro from './01-intro.png';
+import byTheNumbers from './02-by-the-numbers.png';
+import topGenres from './03-top-genres.png';
+import eras from './04-eras.png';
+import travel from './05-travel.png';
+import twoTeens from './06-two-teens.png';
+import modoBilingue from './07-modo-bilingue.png';
+import builderMode from './08-builder-mode.png';
+import onRepeat from './09-on-repeat.png';
+import summary from './10-summary.png';
+
+<CardCarousel
+  label="My 2026 Claude Wrapped cards"
+  group="claude-wrapped-2026"
+  cards={[
+    { src: intro, alt: "Claude Wrapped 2026 title card: 1,709 conversations, five trips abroad, two teens, and an alarming amount of ice cream." },
+    { src: byTheNumbers, alt: "By the numbers: 4,813 prompts across 1,330 claude.ai chats and 379 Claude Code sessions; active 324 of 339 days; a 56-day streak; 1.5 million words from Claude; peak hour 10 AM." },
+    { src: topGenres, alt: "Top genres by conversation: kids, school and screens (327); AI, code and Linux (314); home tech and life admin (206); travel and hiking (198); kitchen and coffee (125); civics, law and data (121); photos, concerts and fútbol (108)." },
+    { src: eras, alt: "The year in eras, month by month: Bogotá in January, Patagonia in February, Honduras in March, five weeks in Bogotá in April, two teens come home in May, World Cup summer, the wiki in July, back to school, Cairo in September, router wars, the Xbox hunt, and Wrapped in December." },
+    { src: travel, alt: "Travel: five trips abroad to four countries (Colombia twice, Argentina, Honduras, and Egypt), 198 travel chats, 39 about hiking, and an Ecuador trip swapped for the pyramids." },
+    { src: twoTeens, alt: "Featuring two teens: 327 chats on kids, school and screens, including 33 'should I let them' checks, 24 homework rescues, 20 screen-time sessions, 18 soccer chats, and 12 bus-time questions." },
+    { src: modoBilingue, alt: "Modo bilingüe: 66 chats in Spanish, with words of the year including ahorita, despecho, velitas, bandeja paisa, cumbia, granita, pinchos, and arroz chino." },
+    { src: builderMode, alt: "Builder mode: 314 chats on AI, code and Linux, a year of projects from a reading skill to an MCP server, and Claude Code stats of 379 sessions, 8,635 tool calls, and 154 commits." },
+    { src: onRepeat, alt: "On repeat: the most-asked questions were ice cream recipes (25 times), bitter pour-over (22), grilling times (22), printing links from screenshots, finding hidden files, and killing tmux sessions." },
+    { src: summary, alt: "Summary card: top genres, top repeat questions, 1,709 conversations, 4,813 prompts, and the Claude persona 'The Family Sysadmin.'" },
+  ]}
+/>

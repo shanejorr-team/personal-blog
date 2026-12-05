@@ -206,6 +206,24 @@
     opacity: 0;
   }
 
+  /* The lightbox can sit inside post content, where .prose img adds margins */
+  .lightbox-image,
+  .lightbox-lqip {
+    margin: 0;
+  }
+
+  /* Items with data-lightbox-hide-details="true" (e.g. text-heavy cards):
+     no caption block, and the image takes the freed height */
+  .lightbox-overlay.lightbox-no-details .lightbox-details {
+    display: none;
+  }
+
+  .lightbox-overlay.lightbox-no-details .lightbox-image,
+  .lightbox-overlay.lightbox-no-details .lightbox-lqip {
+    max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
+  }
+
   .lightbox-overlay.active .lightbox-image {
     transform: scale(1);
   }
@@ -455,6 +473,7 @@
     location?: string;
     description?: string;
     downloadFilename?: string;
+    hideDetails?: boolean;
   }> = [];
   let currentIndex = 0;
 
@@ -483,6 +502,8 @@
 
     currentIndex = index;
     const photo = photos[currentIndex];
+
+    lightbox?.classList.toggle('lightbox-no-details', !!photo.hideDetails);
 
     // Show LQIP immediately (blur-up placeholder)
     if (lightboxLqip && photo.lqip) {
@@ -567,6 +588,9 @@
 
     // Clear prefetch cache when lightbox closes
     prefetchedUrls.clear();
+
+    // Let the opener sync to the last item viewed
+    document.dispatchEvent(new CustomEvent('lightbox:close', { detail: { index: currentIndex } }));
   }
 
   // Function to go to previous photo
@@ -649,6 +673,7 @@
       location?: string;
       description?: string;
       downloadFilename?: string;
+      hideDetails?: boolean;
     }>> = {};
 
     photoButtons.forEach((button) => {
@@ -665,6 +690,7 @@
         location: locationParts.join(', '),
         description: '',
         downloadFilename: btn.dataset.downloadFilename || '',
+        hideDetails: btn.dataset.lightboxHideDetails === 'true',
       };
 
       if (!photosByGroup[group]) {
