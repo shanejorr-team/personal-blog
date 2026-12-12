@@ -1,10 +1,9 @@
 // Image loader utility using Vite's import.meta.glob
 // This allows us to dynamically import images from src/photography for optimization
 
-// Import all images from src/photography lazily (on-demand)
-// Using eager: false to avoid loading all 500+ images into memory at build start
+// Keep unreviewed staging photos out of the build. Encuentro has its own loader.
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/photography/**/*.{jpg,jpeg,png,svg}',
+  '/src/photography/{nature,street,concert}/*.{jpg,jpeg,png,webp,avif,svg}',
   { eager: false }
 );
 

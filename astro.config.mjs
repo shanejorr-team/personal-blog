@@ -120,6 +120,11 @@ export default defineConfig({
   output: 'static',
   adapter: vercel({
     imageService: true,
+    // The adapter rounds single widths and drops unsupported srcset entries.
+    // Include the blur placeholder, cards, grid, article, lightbox and hero sizes.
+    imagesConfig: {
+      sizes: [20, 340, 400, 560, 640, 680, 750, 800, 828, 840, 1020, 1080, 1200, 1440, 1792, 1920, 2048, 2560, 3840],
+    },
   }),
   markdown: {
     remarkPlugins: [remarkGfm],

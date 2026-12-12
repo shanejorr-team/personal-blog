@@ -74,7 +74,7 @@ function parseFilename(filename: string): { country: string; location: string; c
   let warning: string | undefined;
 
   // Validate category
-  if (!VALID_CATEGORIES.includes(category)) {
+  if (!VALID_CATEGORIES.some(valid => valid === category)) {
     warning = `Invalid category "${category}" in filename "${filename}" - must be one of: ${VALID_CATEGORIES.join(', ')}`;
     category = ''; // Leave blank in CSV
   }
@@ -175,7 +175,7 @@ function generateTemplate() {
   console.log('     - category_featured: change to 1-4 for category portfolio (1=nav, 2-4=order)');
   console.log('     - country_featured: change to 1 for country navigation photo');
   console.log('  4. Move photos from _staging/ to src/photography/{category}/');
-  console.log('  5. Run: npm run photo:import src/photography/_staging/photo-template.csv --dry-run');
+  console.log('  5. Run: npm run photo:import -- src/photography/_staging/photo-template.csv --dry-run');
   console.log('  6. Run: npm run photo:import src/photography/_staging/photo-template.csv');
   console.log('  7. Review validation and confirm import\n');
 }

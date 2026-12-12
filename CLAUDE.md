@@ -17,7 +17,7 @@ This repository uses **Git LFS** to efficiently manage large photo files. All ph
 
 ### Why Git LFS?
 
-With 100+ high-resolution photos (15-22MB each), storing images directly in Git would:
+Keep full-resolution portfolio and journal originals in a verified private archive outside the checkout. Store web exports through LFS. Committing full-resolution photos directly to Git would:
 - Create a multi-gigabyte repository
 - Slow down git operations (clone, pull, status)
 - Bloat the `.git` folder with every photo version in history
@@ -70,7 +70,7 @@ If you're cloning this repository:
 
 3. **Clone the repository**:
    ```bash
-   git clone https://github.com/shanejorr/personal-blog.git
+   git clone https://github.com/shanejorr-team/personal-blog.git
    cd personal-blog
    ```
 
@@ -101,24 +101,16 @@ git lfs status                # Show LFS file status
 
 ### Deployment Considerations
 
-**Vercel:** Vercel supports Git LFS automatically. It will:
-1. Download LFS pointer files from GitHub
-2. Fetch actual photos from LFS storage during build
-3. Process images through Astro's optimization pipeline
+Keep Git LFS enabled in Vercel's Git settings. Astro emits web exports into `dist/`, then the Vercel adapter copies them into `.vercel/output/static/`. Vercel optimizes those exports on request. Use `npm run dev` for routine work. Keep `imagesConfig.sizes` aligned with the component widths.
 
-**GitHub LFS Costs:**
-- **Free Plan**: 1GB storage + 1GB/month bandwidth
-- **Team Plan ($4/month)**: 250GB storage + 250GB/month bandwidth (recommended)
-- Each Vercel deployment downloads all photos, consuming bandwidth
-
-With 100+ photos (~15GB) and regular deployments, the **GitHub Team plan is required** to avoid bandwidth overage charges.
+LFS downloads use bandwidth and replacing files adds new versions to remote storage. Check the repository owner's usage in GitHub billing.
 
 ### Important Notes
 
 - Build outputs in `dist/` are **not** in LFS (already in `.gitignore`)
 - LFS files appear as normal files in your working directory
 - First clone may take several minutes to download all photos
-- Your local `.git` folder includes LFS cache but stays relatively small
+- The local `.git/lfs/objects` cache can be as large as all checked-out photos or larger
 - History rewrites (like the initial LFS migration) require force push
 
 ## Project Structure
@@ -469,7 +461,7 @@ All three fields (country, location, caption) are required and cannot be empty, 
   - Database stores: `filename` (e.g., `us-georgia-nature-1.jpg`) and `category`
   - Full path constructed by `getPhotoPath()`: `/photography/{category}/{filename}`
   - Loaded via `imageLoader.ts` utility
-  - Automatically optimized at build time (WebP conversion, responsive sizes, lazy loading)
+  - Optimized by Vercel on request (WebP conversion, responsive sizes, lazy loading)
   - Lightbox optimization: Resized to max 1440px width, WebP format, 90% quality
 
 - **Journal images (co-located):**
@@ -478,14 +470,14 @@ All three fields (country, location, caption) are required and cannot be empty, 
   - Inline imports: `import img from './photo.jpg'`
   - Non-portfolio images stored alongside `index.mdx` for easy management
   - Portfolio images can still be referenced via relative paths
-  - Automatically optimized at build time
+  - Optimized by Vercel on request
 
 - **Writings images (co-located):**
   - Physical location: `src/content/writings/{slug}/` (same folder as post)
   - Reference path in frontmatter: `./featured.png`
   - Inline imports: `import img from './illustration.png'`
   - Images stored alongside `index.mdx` for easy management
-  - Automatically optimized at build time
+  - Optimized by Vercel on request
 
 ### Image Display Behavior
 
@@ -524,8 +516,8 @@ All three fields (country, location, caption) are required and cannot be empty, 
 **Lightbox:**
 
 - Uses raw `<img>` tag (not Astro Image component)
-- Displays full-resolution original images with `object-fit: contain`
-- No image optimization applied (shows original JPG/PNG files)
+- Displays optimized images with `object-fit: contain`
+- Encuentro offers separate downloads of the original album files
 - Letterboxing/pillarboxing preserves aspect ratios
 - Max constraints: 100% width, 70vh height (60vh on mobile)
 - **Auto-initialization**: Automatically detects `.photo-grid-item` buttons and groups photos by `data-group` attribute
@@ -556,13 +548,14 @@ The component renders a button with all required data attributes for lightbox au
 
 ### Image Quality Settings
 
-All images are optimized at build time with high quality settings appropriate for a photography portfolio:
+Requested display sizes and quality settings:
 
 | Location         | Max Width  | Quality | Formats    |
 | ---------------- | ---------- | ------- | ---------- |
 | Lightbox         | 1440px     | 90%     | WebP       |
 | Portfolio grid   | 2× display | 90%     | AVIF, WebP |
-| Hero images      | 1792px     | 90%     | AVIF, WebP |
+| Homepage hero    | 3840px     | 85%     | AVIF, WebP |
+| Post hero images | 1792px     | 90%     | AVIF, WebP |
 | Inline images    | 1792px     | 90%     | AVIF, WebP |
 | LQIP placeholder | 20px       | 20%     | WebP       |
 
@@ -599,6 +592,8 @@ All images are optimized at build time with high quality settings appropriate fo
 
 ### Adding New Photos
 
+Archive full-resolution JPEGs privately outside the repo first. Run `npm run photo:prepare -- /path/to/exports/*.jpg` to create staged web copies (2,560px long edge, quality 90, 4:4:4, no enlargement). For one homepage hero use `npm run photo:prepare -- --hero /path/to/photo.jpg` (3,840px). Existing staged files are never overwritten. Small unrotated JPEGs retain their metadata. Review before publishing. Preserve filenames for the database and MDX. Exclude Encuentro downloads, illustrations and cards from batch resizing.
+
 **Interactive CLI Tool** (for single photos):
 ```bash
 npm run photo:add
@@ -619,8 +614,8 @@ Prompts for all photo metadata:
 For bulk imports, use the staging directory to generate a pre-populated CSV template:
 
 ```bash
-# 1. Copy photos to staging directory (use consistent naming: [country]-[location]-[category]-[number].jpg)
-cp /path/to/photos/* src/photography/_staging/
+# 1. Prepare web copies (use consistent naming: [country]-[location]-[category]-[number].jpg)
+npm run photo:prepare -- /path/to/photos/*.jpg
 
 # 2. Generate CSV template with metadata pre-populated from filenames
 npm run photo:template
@@ -638,20 +633,20 @@ This creates `src/photography/_staging/photo-template.csv` with:
 - System files (.DS_Store, etc.) excluded
 
 **Complete Staging Workflow:**
-1. Copy photos to `src/photography/_staging/` (use naming format: `[country]-[location]-[category]-[number].jpg`)
+1. Prepare web copies in `src/photography/_staging/` (use naming format: `[country]-[location]-[category]-[number].jpg`)
 2. Run `npm run photo:template` to generate CSV with pre-populated metadata
 3. Open `_staging/photo-template.csv` and review/edit:
    - **Review pre-populated fields**: category, location, country (auto-filled from filename)
    - **Fill in required field**: caption (used for alt text generation)
    - **Optionally fill in**: date, sub_category, homepage_featured, category_featured
 4. Move photos from `_staging/` to `src/photography/{category}/`
-5. Run `npm run photo:import src/photography/_staging/photo-template.csv --dry-run`
+5. Run `npm run photo:import -- src/photography/_staging/photo-template.csv --dry-run`
 6. Run `npm run photo:import src/photography/_staging/photo-template.csv` to import
 
 **CSV Bulk Import** (alternative manual workflow):
 ```bash
 npm run photo:import photos.csv
-npm run photo:import photos.csv --dry-run  # Preview without importing
+npm run photo:import -- photos.csv --dry-run  # Preview without importing
 ```
 
 **CSV Format:**
@@ -691,7 +686,7 @@ Use `photo-import-template.csv` in the project root as a starting point.
 1. Copy photos to `src/photography/{category}/`
 2. Prepare CSV in Excel/Google Sheets using template
 3. Export as CSV
-4. Run `npm run photo:import photos.csv --dry-run` to validate
+4. Run `npm run photo:import -- photos.csv --dry-run` to validate
 5. Run `npm run photo:import photos.csv` to import
 6. Confirm and import completes
 
@@ -847,7 +842,7 @@ CATEGORY_NAV_INFO: Record<string, { name: string; url: string }>
 
 ### Workflow for Adding Photos
 
-1. **Add photo file** to `src/photography/{category}/`
+1. **Add the prepared web export** to `src/photography/{category}/`
    - Use descriptive filename: `{country}-{location}-{category}-{number}.jpg`
    - Example: `us-georgia-nature-1.jpg`, `turkey-istanbul-street-12.jpg`
 

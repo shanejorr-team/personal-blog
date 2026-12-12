@@ -18,7 +18,7 @@ brew install git-lfs
 git lfs install
 
 # Clone and setup
-git clone https://github.com/shanejorr/personal-blog.git
+git clone https://github.com/shanejorr-team/personal-blog.git
 cd personal-blog
 npm install
 
@@ -122,11 +122,28 @@ Use one `CardCarousel` per page (it renders its own Lightbox). Example: `src/con
 
 - **Portfolio photos**: `src/photography/{category}/` (nature, street, concert)
 - **Journal/Writings images**: Co-located in post folders
-- All images auto-optimized to WebP at build time
+- Keep full-resolution portfolio and journal JPEGs in a separate private archive. Commit web exports through Git LFS.
+- Astro emits the source exports and generates URLs for Vercel to resize on request.
+
+### Prepare JPEGs
+
+Archive your originals outside the checkout first. Pass one or more JPEGs from that archive to the preparation command.
+
+```bash
+npm run photo:prepare -- /path/to/exports/*.jpg
+# For the homepage hero, pass one file separately
+npm run photo:prepare -- --hero /path/to/hero.jpg
+```
+
+The command writes to `src/photography/_staging/` and refuses to overwrite files. It preserves the crop, honors EXIF orientation and limits the long edge to 2,560px (3,840px for a hero). Resized JPEGs use quality 90 and 4:4:4 chroma. Small correctly oriented JPEGs are copied unchanged, including their metadata. Review metadata before publishing. You can also export directly from Lightroom at these dimensions.
+
+Move journal copies into the post folder or reference existing portfolio exports. Keep illustrations, carousel cards and downloadable Encuentro files separate from this workflow.
 
 ### Portfolio Photos
 
 **Quick Add (single photo)**:
+
+Move the prepared file into its category directory first. Both import commands check dimensions.
 
 ```bash
 npm run photo:add
@@ -135,10 +152,9 @@ npm run photo:add
 **Bulk Import (recommended)**:
 
 ```bash
-# 1. Copy photos to staging (use naming: [country]-[location]-[category]-[number].jpg)
-cp /path/to/photos/* src/photography/_staging/
+# 1. Prepare [country]-[location]-[category]-[number].jpg files as above
 
-# 2. Generate CSV template with auto-populated metadata
+# 2. Generate a CSV template (save any existing staging CSV first)
 npm run photo:template
 
 # 3. Edit _staging/photo-template.csv (add captions, review metadata)
@@ -146,7 +162,7 @@ npm run photo:template
 # 4. Move photos to src/photography/{category}/
 
 # 5. Import
-npm run photo:import src/photography/_staging/photo-template.csv --dry-run
+npm run photo:import -- src/photography/_staging/photo-template.csv --dry-run
 npm run photo:import src/photography/_staging/photo-template.csv
 ```
 
@@ -176,16 +192,16 @@ See [CLAUDE.md](./CLAUDE.md) for detailed workflows and SQL queries.
 
 ## Image Guidelines
 
-All images auto-optimized at build time (WebP conversion, responsive sizing, lazy loading).
+Keep `imagesConfig.sizes` in `astro.config.mjs` in sync with the image components. Vercel rounds unsupported widths and filters responsive candidates.
 
 **Recommended Dimensions (2x retina coverage)**:
 
 | Context | Aspect Ratio | Dimensions |
 |---------|--------------|------------|
 | Homepage Hero | 16:9 | 3840×2160px |
-| Portfolio Grids | Native | Any (280px row height) |
+| Portfolio Grids | Native | 2560px long edge (280px row height) |
 | Journal/Writings Thumbnails | 16:9 | 800×450px |
-| Journal Hero | 16:9 | 3072×1728px |
+| Journal Hero | Native | 1792px display request |
 
 - **Portfolio**: Native aspect ratios preserved in justified grid layout
 - **Thumbnails**: 16:9 with `object-fit: cover`
@@ -202,6 +218,7 @@ See [CLAUDE.md](./CLAUDE.md) for detailed image specifications.
 | `npm run build` | Build production site |
 | `npm run preview` | Preview production build |
 | **Photo Management** | |
+| `npm run photo:prepare -- [--hero] <files...>` | Prepare JPEGs in staging from archived originals |
 | `npm run photo:add` | Interactive CLI to add single photo |
 | `npm run photo:template` | Generate CSV template from staging |
 | `npm run photo:import <csv>` | Bulk import photos |
@@ -214,7 +231,7 @@ See [CLAUDE.md](./CLAUDE.md) for detailed image specifications.
 
 **Vercel**: Auto-deploy from GitHub with Git LFS support
 
-**Git LFS Bandwidth**: With 100+ photos (~15GB), consider GitHub Team plan ($4/mo: 250GB bandwidth)
+Use `npm run dev` for regular work. A production build puts the web exports in `dist/` and copies them to `.vercel/output/static/`. Neither generated directory needs to be committed. The local LFS cache holds an additional copy, and previous versions may continue to use remote LFS storage.
 
 ## Customization
 

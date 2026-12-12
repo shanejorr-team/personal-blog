@@ -108,25 +108,11 @@ Vercel automatically:
 
 No configuration required.
 
-## 6. Git LFS Bandwidth
+## 6. Media storage
 
-Each Vercel deployment downloads all LFS files from GitHub. With 100+ photos (~15GB), bandwidth adds up quickly.
+Enable Git LFS in the Vercel project Git settings. Follow the [JPEG preparation workflow](README.md#prepare-jpegs) before committing portfolio and journal images. Keep the full-resolution archive outside Git. Check storage and downloads in the repository owner's GitHub billing settings. Previous versions continue to use remote LFS storage.
 
-### GitHub LFS Limits
-
-| Plan | Storage | Bandwidth/month |
-|------|---------|-----------------|
-| Free | 1 GB | 1 GB |
-| Data Pack ($5/mo) | +50 GB | +50 GB |
-| Team ($4/user/mo) | 250 GB | 250 GB |
-
-**Recommendation:** Purchase a GitHub Data Pack or upgrade to Team plan to avoid overage charges ($0.07/GB).
-
-### Monitor Usage
-
-Check LFS bandwidth in GitHub:
-1. Go to **Settings** → **Billing and plans**
-2. View **Git LFS Data** usage
+Use `npm run dev` during development. A production build emits the web exports in `dist/` and the adapter copies them to `.vercel/output/static/`. The Git integration builds remotely and needs neither local output folder.
 
 ## 7. Deployment Workflow
 
@@ -194,7 +180,7 @@ Currently, no environment variables are required.
 
 1. Verify `.gitattributes` is committed
 2. Check GitHub LFS bandwidth hasn't exceeded quota
-3. Run `git lfs fetch --all` locally to verify files
+3. Use `git lfs pull` for the current checkout. Fetching all history also downloads archived originals.
 
 ### SSL Certificate Issues
 

@@ -11,13 +11,9 @@
 
 import Database from 'better-sqlite3';
 import prompts from 'prompts';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const DB_PATH = join(__dirname, '..', 'db', 'photos.db');
+import { join } from 'node:path';
+import { checkPhotoSize } from './shared/web-photo';
+import { DB_PATH, IMAGES_BASE } from './shared/validation';
 
 async function addPhoto() {
   console.log('\n📸 Add New Photo to Database\n');
@@ -110,6 +106,16 @@ async function addPhoto() {
 
   if (!answers.confirm) {
     console.log('\n❌ Cancelled');
+    return;
+  }
+
+  const error = await checkPhotoSize(
+    join(IMAGES_BASE, answers.category, answers.filename),
+    answers.homepage_featured
+  );
+  if (error) {
+    console.error(error);
+    process.exitCode = 1;
     return;
   }
 

@@ -31,6 +31,10 @@ pnpm-debug.log*
 backups/
 portfolio-json-backup/
 
+# Only publish reviewed photos after moving them into their final directories.
+src/photography/_staging/*.[jJ][pP][gG]
+src/photography/_staging/*.[jJ][pP][eE][gG]
+
 # SQLite temporary files
 *.db-journal
 *.db.backup

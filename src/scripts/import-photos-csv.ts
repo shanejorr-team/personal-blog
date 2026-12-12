@@ -12,15 +12,17 @@
  *
  * Usage:
  *   npm run photo:import photos.csv
- *   npm run photo:import photos.csv --dry-run
+ *   npm run photo:import -- photos.csv --dry-run
  */
 
 import Database from 'better-sqlite3';
 import { existsSync } from 'fs';
+import { join } from 'node:path';
 import prompts from 'prompts';
+import { checkPhotoSize } from './shared/web-photo';
 import {
   DB_PATH,
-  VALID_CATEGORIES,
+  IMAGES_BASE,
   type ValidationError,
   validateFilename,
   validateCategory,
@@ -166,6 +168,14 @@ async function importPhotos(filepath: string, dryRun: boolean = false) {
   // Parse and validate CSV
   const { rows, errors: validationErrors } = parseCSV(filepath);
 
+  if (!validationErrors.length) {
+    for (const [index, row] of rows.entries()) {
+      const file = join(IMAGES_BASE, row.category.trim(), row.filename.trim());
+      const error = await checkPhotoSize(file, row.homepage_featured?.trim() === '1');
+      if (error) validationErrors.push({ row: index + 2, field: 'filename', message: error });
+    }
+  }
+
   console.log(`✓ Found ${rows.length} ${rows.length === 1 ? 'photo' : 'photos'} in CSV`);
 
   if (validationErrors.length > 0) {
@@ -280,12 +290,12 @@ async function importPhotos(filepath: string, dryRun: boolean = false) {
 // Main execution
 const args = process.argv.slice(2);
 if (args.length === 0) {
-  console.error('Usage: npm run photo:import <file.csv> [--dry-run]');
+  console.error('Usage: npm run photo:import -- <file.csv> [--dry-run]');
   console.error('\nOptions:');
   console.error('  --dry-run    Validate CSV without importing to database');
   console.error('\nExample:');
   console.error('  npm run photo:import photos-2024.csv');
-  console.error('  npm run photo:import photos-2024.csv --dry-run');
+  console.error('  npm run photo:import -- photos-2024.csv --dry-run');
   process.exit(1);
 }
 
