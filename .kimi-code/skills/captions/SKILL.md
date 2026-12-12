@@ -1,9 +1,9 @@
 ---
 name: captions
-description: Draft captions for photos staged in src/images/photography/_staging/photo-template.csv. Use when the user asks to write or draft captions for staged photos.
+description: Draft captions for photos staged in src/photography/_staging/photo-template.csv. Use when the user asks to write or draft captions for staged photos.
 ---
 
-Draft sentences for the `caption` column in the file `src/images/photography/_staging/photo-template.csv`. The photos in `src/images/photography/_staging` align with the filenames, identified in the `filename` column, in `src/images/photography/_staging/photo-template.csv`. Each photo has a row in `src/images/photography/_staging/photo-template.csv`.
+Draft sentences for the `caption` column in the file `src/photography/_staging/photo-template.csv`. The photos in `src/photography/_staging` align with the filenames, identified in the `filename` column, in `src/photography/_staging/photo-template.csv`. Each photo has a row in `src/photography/_staging/photo-template.csv`.
 
 Below are example captions, taken from the SQLite database.
 
@@ -44,4 +44,4 @@ street|A couple dancing tango on the Puente de la Mujer at night|Buenos Aires|Ar
 street|Telescopes and glowing balloons along the Puerto Madero waterfront|Buenos Aires|Argentina
 ```
 
-To create captions, first try to identify the specific location, building, street, or landmark in a photo, if one is present. Use the country and location fields to help identify what is in the photo. This should be included in the caption. Then create a caption describing the photo. Edit `src/images/photography/_staging/photo-template.csv` by adding a draft of the caption under the `caption` column. Only do the photos specified by the user's argument.
+To create captions, first try to identify the specific location, building, street, or landmark in a photo, if one is present. Use the country and location fields to help identify what is in the photo. This should be included in the caption. Then create a caption describing the photo. Edit `src/photography/_staging/photo-template.csv` by adding a draft of the caption under the `caption` column. Only do the photos specified by the user's argument.

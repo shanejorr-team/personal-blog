@@ -69,7 +69,7 @@ npx tsc --noEmit
 - [ ] All portfolio images use `<Picture>` component with `formats={['avif', 'webp']}`
 - [ ] Quality settings: 80% for grid display, 85% for lightbox
 - [ ] 2x dimensions passed for retina display support
-- [ ] Images in `src/images/photography/` are served through Astro's image optimization
+- [ ] Images in `src/photography/` are served through Astro's image optimization
 
 #### Lazy Loading Checklist
 
