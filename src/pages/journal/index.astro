@@ -1,49 +1,44 @@
 ---
-import { getCollection } from 'astro:content';
+import { locale } from '../../i18n';
+import { listPosts } from '../../i18n/content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import TagFilter from '../../components/TagFilter.astro';
 import PostCard from '../../components/PostCard.astro';
-import { sortByDate, filterDrafts, getUniqueTags } from '../../utils/helpers';
+import { getUniqueTags } from '../../utils/helpers';
 
-// Get all journal posts
-const allPosts = await getCollection('photography-journal');
-const posts = sortByDate(filterDrafts(allPosts));
+const { es, t, journal } = locale(Astro.url);
+
+const posts = await listPosts('photography-journal', es);
 const tags = getUniqueTags(posts);
-
-// Get filter from URL
-const currentTag = Astro.url.searchParams.get('tag');
-const filteredPosts = currentTag
-  ? posts.filter(post => post.data.tags.includes(currentTag))
-  : posts;
 ---
 
 <BaseLayout
-  title="Photography Journal - Travel Photo Journal"
-  description="Travel photo stories and essays from around the world. Exploring cultures, landscapes, and moments through photography."
+  title={t('Photography Journal - Travel Photo Journal', 'Diario fotográfico - Shane Orr')}
+  description={t('Travel photo stories and essays from around the world. Exploring cultures, landscapes, and moments through photography.', 'Relatos de viaje y ensayos fotográficos de todo el mundo')}
 >
   <div class="container mx-auto px-4 py-12">
-    <Breadcrumbs items={[{ label: 'Photography Journal' }]} />
+    <Breadcrumbs items={[{ label: journal }]} />
 
     <!-- Header -->
     <div class="text-center mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4">Photography Journal</h1>
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">{journal}</h1>
       <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-        Travel stories and photo essays from around the world
+        {t('Travel stories and photo essays from around the world', 'Relatos de viaje y ensayos fotográficos de todo el mundo')}
       </p>
     </div>
 
     <!-- Tags Filter -->
-    <TagFilter baseRoute="/journal" currentTag={currentTag} tags={tags} />
+    <TagFilter baseRoute="/journal" tags={tags} />
 
     <!-- Posts List -->
-    {filteredPosts.length === 0 ? (
+    {posts.length === 0 ? (
       <div class="text-center py-12">
-        <p class="text-gray-600 dark:text-gray-400">No posts found.</p>
+        <p class="text-gray-600 dark:text-gray-400">{t('No posts found.', 'No se encontraron artículos.')}</p>
       </div>
     ) : (
       <div class="max-w-4xl mx-auto space-y-8">
-        {filteredPosts.map(post => (
+        {posts.map(post => (
           <PostCard post={post} baseRoute="/journal" showLocation={true} />
         ))}
       </div>

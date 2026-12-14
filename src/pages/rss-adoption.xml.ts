@@ -1,23 +1,23 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
-import { sortByDate, filterDrafts } from '../utils/helpers';
+import { locale } from '../i18n';
+import { listPosts } from '../i18n/content';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const posts = await getCollection('adoption');
-  const publishedPosts = sortByDate(filterDrafts(posts));
+  const { es, href, tagName, lang, t, adoption } = locale(context.url);
+  const publishedPosts = await listPosts('adoption', es);
 
   return rss({
-    title: 'Adoption - Shane Orr',
-    description: 'Stories and reflections from our adoption journey',
-    site: context.site || 'https://yourdomain.com',
+    title: adoption + ' - Shane Orr',
+    description: t('Stories and reflections from our adoption journey', 'Historias y reflexiones sobre nuestro proceso de adopción'),
+    site: new URL(href('/'), context.site),
     items: publishedPosts.map((post) => ({
       title: post.data.title,
       description: post.data.description,
-      link: `/adoption/${post.slug}`,
+      link: href(`/adoption/${post.slug}`),
       pubDate: post.data.date,
-      categories: post.data.tags,
+      categories: post.data.tags.map(tagName),
     })),
-    customData: `<language>en-us</language>`,
+    customData: `<language>${lang}</language>`,
   });
 }

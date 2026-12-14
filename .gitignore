@@ -24,8 +24,11 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# Claude Code settings
-.claude/
+# Keep local settings and other skills private. Share the blog translation skill.
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/translate/
 
 # Database backups
 backups/

@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /encuentro
 Disallow: /encuentro/
+Disallow: /es/encuentro
 
 Sitemap: https://www.shaneorr.me/sitemap-index.xml

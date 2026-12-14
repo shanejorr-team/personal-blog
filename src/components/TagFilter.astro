@@ -1,38 +1,50 @@
 ---
+import { locale } from '../i18n';
+
 export interface Props {
   baseRoute: string;
-  currentTag: string | null;
   tags: string[];
 }
 
-const { baseRoute, currentTag, tags } = Astro.props;
+const { baseRoute, tags } = Astro.props;
+const { href, t, tagName, lang } = locale(Astro.url);
+const sorted = [...tags].sort((a, b) => tagName(a).localeCompare(tagName(b), lang));
 ---
 
 {tags.length > 0 && (
-  <div class="mb-8">
-    <div class="flex flex-wrap gap-2 justify-center">
+  <div class="mb-8 flex flex-wrap gap-2 justify-center">
+    {['', ...sorted].map(tag => (
       <a
-        href={baseRoute}
-        class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-          !currentTag
-            ? 'bg-blue-600 text-white'
-            : 'bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600'
-        }`}
+        href={href(tag ? baseRoute + '?tag=' + encodeURIComponent(tag) : baseRoute)}
+        data-filter-tag={tag}
+        aria-current={tag ? 'false' : 'true'}
+        class="px-4 py-2 rounded-full text-sm font-medium transition-colors"
       >
-        All
+        {tag ? tagName(tag) : t('All', 'Todos')}
       </a>
-      {tags.map(tag => (
-        <a
-          href={`${baseRoute}?tag=${encodeURIComponent(tag)}`}
-          class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-            currentTag === tag
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600'
-          }`}
-        >
-          {tag}
-        </a>
-      ))}
-    </div>
+    ))}
   </div>
 )}
+
+<style>
+  [aria-current="true"] {
+    @apply bg-blue-600 text-white;
+  }
+  [aria-current="false"] {
+    @apply bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600;
+  }
+</style>
+
+<script>
+  // Static pages share one set of tag IDs across both languages.
+  const selected = new URLSearchParams(location.search).get('tag');
+  const filters = [...document.querySelectorAll<HTMLElement>('[data-filter-tag]')];
+  if (selected && filters.some(filter => filter.dataset.filterTag === selected)) {
+    for (const filter of filters) {
+      filter.setAttribute('aria-current', String(filter.dataset.filterTag === selected));
+    }
+    document.querySelectorAll<HTMLElement>('[data-post-tags]').forEach(card => {
+      card.hidden = !JSON.parse(card.dataset.postTags!).includes(selected);
+    });
+  }
+</script>

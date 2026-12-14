@@ -1,5 +1,7 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { locale } from '../../i18n';
+import { render } from 'astro:content';
+import { localize, postPaths } from '../../i18n/content';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -7,36 +9,30 @@ import BackLink from '../../components/BackLink.astro';
 import { formatDate } from '../../utils/helpers';
 import { getSocialImagePath } from '../../utils/socialImage';
 
+const { es, href, lang, tagName, t, journal } = locale(Astro.url);
+
 export async function getStaticPaths() {
-  const posts = await getCollection('photography-journal');
-  return posts.map(post => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
+  return postPaths('photography-journal');
 }
 
-type Props = {
-  post: CollectionEntry<'photography-journal'>;
-};
-
-const { post } = Astro.props;
-const { Content } = await post.render();
+const post = await localize(Astro.props.original, es);
+const { Content } = await render(post.entry);
 ---
 
 <BaseLayout
-  title={`${post.data.title} - Photography Journal`}
+  title={`${post.data.title} - ${journal}`}
   description={post.data.description}
   image={getSocialImagePath('journal', post.slug, post.data.featuredImage)}
   ogType="article"
   publishedDate={post.data.date}
   author="Shane Orr"
-  section="Photography Journal"
-  tags={post.data.tags}
+  section={journal}
+  tags={post.data.tags.map(tagName)}
 >
   <article class="container mx-auto px-4 py-12">
     <Breadcrumbs
       items={[
-        { label: 'Photography Journal', href: '/journal' },
+        { label: journal, href: '/journal' },
         { label: post.data.title }
       ]}
     />
@@ -46,10 +42,10 @@ const { Content } = await post.render();
       <div class="flex flex-wrap gap-2 justify-center mb-4">
         {post.data.tags.map(tag => (
           <a
-            href={`/journal?tag=${encodeURIComponent(tag)}`}
+            href={href(`/journal?tag=${encodeURIComponent(tag)}`)}
             class="text-xs px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
           >
-            {tag}
+            {tagName(tag)}
           </a>
         ))}
       </div>
@@ -58,7 +54,7 @@ const { Content } = await post.render();
         {post.data.title}
       </h1>
 
-      <div class="flex items-center justify-center space-x-4 text-gray-600 dark:text-gray-400">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-gray-600 dark:text-gray-400">
         {post.data.location && (
           <>
             <span class="flex items-center">
@@ -68,11 +64,11 @@ const { Content } = await post.render();
               </svg>
               {post.data.location}
             </span>
-            <span>•</span>
+            <span class="hidden sm:inline">•</span>
           </>
         )}
         <time datetime={post.data.date.toISOString()}>
-          {formatDate(post.data.date)}
+          {formatDate(post.data.date, lang)}
         </time>
       </div>
     </header>
@@ -99,7 +95,7 @@ const { Content } = await post.render();
     </div>
 
     <!-- Navigation -->
-    <BackLink href="/journal" label="Back to Photography Journal" />
+    <BackLink href="/journal" label={t('Back to Photography Journal', 'Volver a Diario fotográfico')} />
   </article>
 </BaseLayout>
 

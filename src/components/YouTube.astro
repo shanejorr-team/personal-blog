@@ -1,4 +1,6 @@
 ---
+import { locale } from '../i18n';
+const { es, t } = locale(Astro.url);
 /**
  * YouTube - Responsive YouTube embed component for MDX posts
  *
@@ -26,10 +28,10 @@ interface Props {
 const {
   id,
   caption,
-  title = 'YouTube video'
+  title = t('YouTube video', 'Video de YouTube')
 } = Astro.props;
 
-const embedUrl = `https://www.youtube-nocookie.com/embed/${id}`;
+const embedUrl = `https://www.youtube-nocookie.com/embed/${id}${es ? '?hl=es&cc_lang_pref=es' : ''}`;
 ---
 
 <figure class="max-w-4xl mx-auto">

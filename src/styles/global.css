@@ -27,6 +27,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: anywhere;
     @apply font-semibold;
   }
 
@@ -78,6 +79,7 @@
   }
 
   .prose a {
+    overflow-wrap: anywhere;
     @apply text-blue-600 dark:text-blue-400 hover:underline;
   }
 

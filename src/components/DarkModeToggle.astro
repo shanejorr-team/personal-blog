@@ -1,4 +1,6 @@
 ---
+import { locale } from '../i18n';
+const { t } = locale(Astro.url);
 // Dark mode toggle component
 ---
 
@@ -6,7 +8,7 @@
   id="dark-mode-toggle"
   type="button"
   class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-  aria-label="Toggle dark mode"
+  aria-label={t('Toggle dark mode', 'Activar o desactivar el modo oscuro')}
 >
   <svg
     id="sun-icon"

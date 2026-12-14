@@ -1,11 +1,14 @@
 ---
+import { locale } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { getEntry } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 
-const aboutPage = await getEntry('pages', 'about');
+const { es, about } = locale(Astro.url);
+
+const aboutPage = es ? await getEntry('spanish', 'pages/about') : await getEntry('pages', 'about');
 if (!aboutPage) throw new Error('About page not found');
-const { Content } = await aboutPage.render();
+const { Content } = await render(aboutPage);
 ---
 
 <BaseLayout
@@ -13,7 +16,7 @@ const { Content } = await aboutPage.render();
   description={aboutPage.data.description}
 >
   <div class="container mx-auto px-4 py-12">
-    <Breadcrumbs items={[{ label: 'About' }]} />
+    <Breadcrumbs items={[{ label: about }]} />
 
     <!-- Main Content -->
     <div class="max-w-4xl mx-auto">

@@ -1,0 +1,34 @@
+---
+title: Mi Claude Wrapped de 2026
+description: Le pedí a Claude que analizara y resumiera el uso que le di y que luego creara mi Claude Wrapped. ¡Que lo disfrutes!
+sourceHash: c387a26ae0db717b293882b5610ea58cff09283bb7bfa0616b57b7a8f97d9718
+---
+
+import CardCarousel from '../../../components/CardCarousel.astro';
+import intro from './01-intro.png';
+import byTheNumbers from './02-by-the-numbers.png';
+import topGenres from './03-top-genres.png';
+import eras from './04-eras.png';
+import travel from './05-travel.png';
+import twoTeens from './06-two-teens.png';
+import modoBilingue from './07-modo-bilingue.png';
+import builderMode from './08-builder-mode.png';
+import onRepeat from './09-on-repeat.png';
+import summary from './10-summary.png';
+
+<CardCarousel
+  label="Tarjetas de mi Claude Wrapped de 2026"
+  group="claude-wrapped-2026"
+  cards={[
+    { src: intro, alt: "Claude Wrapped 2026. 1,709 conversaciones, cinco viajes al extranjero, dos adolescentes y una cantidad alarmante de helado." },
+    { src: byTheNumbers, alt: "Mi año en cifras. 4,813 consultas en 1,330 chats de claude.ai y 379 sesiones de Claude Code. Estuve activo 324 de 339 días, con una racha de 56 días. Claude escribió 1.5 millones de palabras. Mi hora de mayor actividad fue a las 10 de la mañana." },
+    { src: topGenres, alt: "Los temas más frecuentes por número de conversaciones fueron hijos, escuela y pantallas (327), IA, código y Linux (314), tecnología y organización del hogar (206), viajes y senderismo (198), cocina y café (125), asuntos cívicos, derecho y datos (121), y fotos, conciertos y fútbol (108)." },
+    { src: eras, alt: "Las etapas del año, mes a mes. Bogotá en enero, la Patagonia en febrero, Honduras en marzo, cinco semanas en Bogotá en abril, dos adolescentes llegan a casa en mayo, el verano del Mundial, la wiki en julio, el regreso a clases, El Cairo en septiembre, las guerras del rúter, la búsqueda de la Xbox y el resumen del año en diciembre." },
+    { src: travel, alt: "Viajé cinco veces al extranjero y visité cuatro países (Colombia dos veces, Argentina, Honduras y Egipto). Tuve 198 chats sobre viajes y 39 sobre senderismo. Cambié un viaje a Ecuador por las pirámides." },
+    { src: twoTeens, alt: "Con dos adolescentes en casa. De los 327 chats sobre hijos, escuela y pantallas, 33 fueron consultas del tipo «¿les doy permiso?», 24 fueron rescates con las tareas, 20 sobre tiempo de pantalla, 18 sobre fútbol y 12 sobre horarios del autobús." },
+    { src: modoBilingue, alt: "Modo bilingüe. 66 chats en español. Entre las palabras del año estuvieron ahorita, despecho, velitas, bandeja paisa, cumbia, granita, pinchos y arroz chino." },
+    { src: builderMode, alt: "Manos a la obra. 314 chats sobre IA, código y Linux. Un año de proyectos, desde una herramienta de lectura hasta un servidor MCP. En Claude Code sumé 379 sesiones, 8,635 llamadas a herramientas y 154 commits." },
+    { src: onRepeat, alt: "Mis preguntas de siempre. Recetas de helado (25 veces), por qué me sale amargo el café filtrado (22), tiempos de cocción a la parrilla (22), cómo imprimir enlaces de capturas de pantalla, encontrar archivos ocultos y cerrar sesiones de tmux." },
+    { src: summary, alt: "Resumen de los temas y las preguntas más frecuentes. 1,709 conversaciones y 4,813 consultas. Según Claude, soy «el administrador de sistemas de la familia»." },
+  ]}
+/>

@@ -1,37 +1,32 @@
 ---
-import { getCollection } from 'astro:content';
+import { locale } from '../../i18n';
+import { listPosts } from '../../i18n/content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import YouTube from '../../components/YouTube.astro';
 import TagFilter from '../../components/TagFilter.astro';
 import PostCard from '../../components/PostCard.astro';
-import { sortByDate, filterDrafts, getUniqueTags } from '../../utils/helpers';
+import { getUniqueTags } from '../../utils/helpers';
 
-// Get all adoption posts
-const allPosts = await getCollection('adoption');
-const posts = sortByDate(filterDrafts(allPosts));
+const { es, t, adoption } = locale(Astro.url);
+
+const posts = await listPosts('adoption', es);
 const tags = getUniqueTags(posts);
-
-// Get filter from URL
-const currentTag = Astro.url.searchParams.get('tag');
-const filteredPosts = currentTag
-  ? posts.filter(post => post.data.tags.includes(currentTag))
-  : posts;
 ---
 
 <BaseLayout
-  title="Adoption - Our Journey"
-  description="A January 2026 State Department memo is blocking our international adoption from Colombia. Here's our story and what we're doing about it."
+  title={t('Adoption - Our Journey', 'Nuestra historia de adopción - Shane Orr')}
+  description={t("A January 2026 State Department memo is blocking our international adoption from Colombia. Here's our story and what we're doing about it.", 'Un memorando del Departamento de Estado de enero de 2026 está bloqueando nuestro proceso de adopción internacional en Colombia. Esta es nuestra historia y esto es lo que estamos haciendo al respecto. Mira el video y lee los artículos para saber más.')}
   image="/adoption-og.jpg"
 >
   <div class="container mx-auto px-4 py-12">
-    <Breadcrumbs items={[{ label: 'Adoption' }]} />
+    <Breadcrumbs items={[{ label: adoption }]} />
 
     <!-- Header -->
     <div class="text-center mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4">Our Adoption Story</h1>
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">{t('Our Adoption Story', 'Nuestra historia de adopción')}</h1>
       <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-        A January 2026 State Department memo is blocking our international adoption from Colombia. Here's our story and what we're doing about it. Watch the video and read the blog posts to learn more.
+        {t("A January 2026 State Department memo is blocking our international adoption from Colombia. Here's our story and what we're doing about it. Watch the video and read the blog posts to learn more.", 'Un memorando del Departamento de Estado de enero de 2026 está bloqueando nuestro proceso de adopción internacional en Colombia. Esta es nuestra historia y esto es lo que estamos haciendo al respecto. Mira el video y lee los artículos para saber más.')}
       </p>
     </div>
 
@@ -41,16 +36,16 @@ const filteredPosts = currentTag
     </div>
 
     <!-- Tags Filter -->
-    <TagFilter baseRoute="/adoption" currentTag={currentTag} tags={tags} />
+    <TagFilter baseRoute="/adoption" tags={tags} />
 
     <!-- Posts List -->
-    {filteredPosts.length === 0 ? (
+    {posts.length === 0 ? (
       <div class="text-center py-12">
-        <p class="text-gray-600 dark:text-gray-400">No posts found.</p>
+        <p class="text-gray-600 dark:text-gray-400">{t('No posts found.', 'No se encontraron artículos.')}</p>
       </div>
     ) : (
       <div class="max-w-4xl mx-auto space-y-8">
-        {filteredPosts.map(post => (
+        {posts.map(post => (
           <PostCard post={post} baseRoute="/adoption" />
         ))}
       </div>

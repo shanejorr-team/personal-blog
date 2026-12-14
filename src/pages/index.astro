@@ -1,13 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
+import { locale } from '../i18n';
+import { listPosts } from '../i18n/content';
 import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { sortByDate, filterDrafts, formatDate } from '../utils/helpers';
+import { formatDate } from '../utils/helpers';
 import { getImageByPath } from '../utils/imageLoader';
 import { getHomepageFeatured, getCategoryNavigationPhotos, getPhotoPath, getPhotoAlt } from '../utils/db';
 import { processNavPhotos } from '../utils/processPhotos';
-import { CATEGORY_NAV_INFO } from '../utils/categories';
+import { categoryNav } from '../utils/categories';
 import browseByCountryImage from '../photography/browse-by-country.png';
+
+const { es, href, t, journal, writings, viewAll, lang, photoText } = locale(Astro.url);
 
 // Get hero photo from database
 const heroPhoto = getHomepageFeatured();
@@ -26,7 +29,7 @@ if (heroPhoto) {
     const aspectRatio = importedImage.width / importedImage.height;
     heroWithDimensions = {
       src: imagePath,
-      alt: getPhotoAlt(heroPhoto),
+      alt: getPhotoAlt(photoText(heroPhoto)),
       aspectRatio,
       importedImage,
     };
@@ -44,20 +47,18 @@ if (heroPhoto) {
 }
 
 // Process category navigation photos
-const categoryNavWithDimensions = await processNavPhotos(categoryNavPhotos);
+const categoryNavWithDimensions = await processNavPhotos(categoryNavPhotos.map(photoText));
 
 // Get recent journal posts
-const journalPosts = await getCollection('photography-journal');
-const recentJournal = sortByDate(filterDrafts(journalPosts)).slice(0, 3);
+const recentJournal = (await listPosts('photography-journal', es)).slice(0, 3);
 
 // Get recent writings posts
-const writingsPosts = await getCollection('writings');
-const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
+const recentWritings = (await listPosts('writings', es)).slice(0, 3);
 ---
 
 <BaseLayout
-  title="Shane Orr - Photography & Stories"
-  description="Capturing moments and stories through the lens. Explore photo journals, writings, and portfolio."
+  title={t('Shane Orr - Photography & Stories', 'Shane Orr - Fotografía y relatos')}
+  description={t('Capturing moments and stories through the lens. Explore photo journals, writings, and portfolio.', 'Momentos e historias a través del lente. Explora mi diario fotográfico, mis escritos y mi portafolio.')}
   preloadImage={heroPreloadUrl}
 >
   <!-- Hero Section -->
@@ -79,17 +80,17 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
   <!-- Photography Section -->
   {categoryNavWithDimensions.length > 0 && (
     <section class="container mx-auto px-4 py-16">
-      <h2 class="text-3xl font-bold mb-8 text-center">Photography</h2>
+      <h2 class="text-3xl font-bold mb-8 text-center">{t('Photography', 'Fotografía')}</h2>
 
       <!-- Category navigation grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {categoryNavWithDimensions.map((photo) => {
-          const navInfo = CATEGORY_NAV_INFO[photo.category];
+          const navInfo = categoryNav(es)[photo.category];
           if (!navInfo) return null;
 
           return (
             <a
-              href={navInfo.url}
+              href={href(navInfo.url)}
               class="group block overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow"
             >
               <div class="aspect-[3/2] overflow-hidden bg-gray-200 dark:bg-gray-700">
@@ -126,13 +127,13 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
       <!-- Browse by country thumbnail -->
       <div class="flex justify-center">
         <a
-          href="/portfolio/all-countries"
+          href={href('/portfolio/all-countries')}
           class="group block overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow max-w-sm w-full"
         >
           <div class="aspect-[3/2] overflow-hidden bg-gray-200 dark:bg-gray-700">
             <Picture
               src={browseByCountryImage}
-              alt="Browse photography by country"
+              alt={t('Browse photography by country', 'Explorar fotografías por país')}
               width={800}
               height={533}
               formats={['avif', 'webp']}
@@ -143,7 +144,7 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
           </div>
           <div class="py-4 text-center">
             <h3 class="text-xl font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-              Browse by country
+              {t('Browse by country', 'Explorar por país')}
             </h3>
           </div>
         </a>
@@ -158,18 +159,18 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
         <!-- Photography Journal -->
         <div>
           <div class="flex items-center justify-between mb-6">
-            <h2 class="text-3xl font-bold">Photography Journal</h2>
-            <a href="/journal" class="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
-              View All →
+            <h2 class="text-3xl font-bold">{journal}</h2>
+            <a href={href('/journal')} class="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+              {viewAll}
             </a>
           </div>
           <p class="text-gray-600 dark:text-gray-400 mb-6">
-            Travel stories and photo essays from around the world
+            {t('Travel stories and photo essays from around the world', 'Relatos de viaje y ensayos fotográficos de todo el mundo')}
           </p>
           <div class="space-y-6">
             {recentJournal.map((post) => (
               <article class="card p-4">
-                <a href={`/journal/${post.slug}`} class="block">
+                <a href={href(`/journal/${post.slug}`)} class="block">
                   {post.data.featuredImage && (
                     <div class="w-full aspect-[16/9] rounded-lg mb-4 overflow-hidden bg-transparent">
                       <Picture
@@ -189,7 +190,7 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
                   </h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                     {post.data.location && `${post.data.location} • `}
-                    {formatDate(post.data.date)}
+                    {formatDate(post.data.date, lang)}
                   </p>
                   <p class="text-gray-700 dark:text-gray-300 line-clamp-2">
                     {post.data.description}
@@ -203,18 +204,18 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
         <!-- Other Writings -->
         <div>
           <div class="flex items-center justify-between mb-6">
-            <h2 class="text-3xl font-bold">Other Writings</h2>
-            <a href="/writings" class="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
-              View All →
+            <h2 class="text-3xl font-bold">{writings}</h2>
+            <a href={href('/writings')} class="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+              {viewAll}
             </a>
           </div>
           <p class="text-gray-600 dark:text-gray-400 mb-6">
-            Essays and reflections on various topics
+            {t('Essays and reflections on various topics', 'Ensayos y reflexiones sobre diversos temas')}
           </p>
           <div class="space-y-6">
             {recentWritings.map((post) => (
               <article class="card p-4">
-                <a href={`/writings/${post.slug}`} class="block">
+                <a href={href(`/writings/${post.slug}`)} class="block">
                   {post.data.featuredImage && (
                     <div class="w-full aspect-[16/9] rounded-lg mb-4 overflow-hidden bg-transparent">
                       <Picture
@@ -233,7 +234,7 @@ const recentWritings = sortByDate(filterDrafts(writingsPosts)).slice(0, 3);
                     {post.data.title}
                   </h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                    {formatDate(post.data.date)}
+                    {formatDate(post.data.date, lang)}
                   </p>
                   <p class="text-gray-700 dark:text-gray-300 line-clamp-2">
                     {post.data.description}

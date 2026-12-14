@@ -30,6 +30,19 @@ Open browser to `http://localhost:4321`
 
 ## Adding Content
 
+### English and Latin American Spanish
+
+Write in English and use the existing photo commands. Keep English posts in `index.mdx` or `index.md`. Set `draft: true` while writing. Once ready, set it to false and run **`$translate` in Codex** or **`/translate` in Claude Code**. The [project skill](.claude/skills/translate/SKILL.md) updates pending translations and verifies the build using the current assistant. You can also specify a post slug or ask for photos only.
+
+1. Run `npm run translate:pending` to list new or changed posts and untranslated tags, captions and places. This works offline.
+2. Translate each post into the indicated `es.mdx` or `es.md` next to the original. Translate the title, description, location, body, notes, alt text and captions. Copy the reported `sourceHash` into Spanish frontmatter. Keep the original imports, image references and citations. Prefix internal page links with `/es`. The About page uses `about.es.md`.
+3. Add missing English-to-Spanish pairs in `src/i18n/es.json`. Identical captions share a translation. Keep proper names as needed. There are no extra CSV columns or database changes.
+4. Run `npm run build` and then `npm run test:i18n`. Review the Spanish pages under `/es/` and commit the translations alongside the originals.
+
+For automatic translation, `npm run translate` runs the configured, billable `gemini-api` CLI for step 2 and step 3. It sends pending text to Google, including non-draft work that may not yet be published. Run it only when that is appropriate. Use `npm run translate -- photos` for just the catalog or pass a post folder name for one post. It **regenerates the entire Spanish file** for a changed post. Save any edits first and review the diff afterward. For small changes, updating the existing translation with a coding assistant preserves more of your edits.
+
+`npm run translate:check` runs before production builds. Missing or stale translations fail the check. Builds and page views never call a translation service. English and Spanish share image files, slugs, dates, tags and draft status. Both sets of pages and RSS feeds are static. The header links directly to the same page in the other language. A URL without the Spanish prefix always opens in English.
+
 ### Blog Posts
 
 **Photography Journal** - Create folder in `src/content/photography-journal/{slug}/index.mdx`:

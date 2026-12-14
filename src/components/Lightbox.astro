@@ -1,4 +1,6 @@
 ---
+import { locale } from '../i18n';
+const { t } = locale(Astro.url);
 // Lightbox component for viewing images in a modal overlay with navigation
 ---
 
@@ -10,7 +12,7 @@
   <button
     type="button"
     class="lightbox-nav lightbox-prev"
-    aria-label="Previous photo"
+    aria-label={t('Previous photo', 'Foto anterior')}
   >
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="15 18 9 12 15 6"></polyline>
@@ -20,7 +22,7 @@
   <button
     type="button"
     class="lightbox-nav lightbox-next"
-    aria-label="Next photo"
+    aria-label={t('Next photo', 'Foto siguiente')}
   >
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="9 18 15 12 9 6"></polyline>
@@ -33,7 +35,7 @@
     <button
       type="button"
       class="lightbox-download"
-      aria-label="Download photo"
+      aria-label={t('Download photo', 'Descargar foto')}
       hidden
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -47,7 +49,7 @@
     <button
       type="button"
       class="lightbox-close"
-      aria-label="Close lightbox"
+      aria-label={t('Close lightbox', 'Cerrar visor')}
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="6" x2="6" y2="18"></line>

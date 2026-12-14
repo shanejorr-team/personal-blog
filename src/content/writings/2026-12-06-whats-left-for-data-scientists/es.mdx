@@ -1,0 +1,117 @@
+---
+title: ¿Qué nos queda a los científicos de datos?
+description: Lo que aprendí al depurar los datos públicos de Georgia sobre cuándo confiar en los LLM y qué decisiones todavía requieren criterio humano.
+sourceHash: 3e2de4207c3199c89b2689c9d1377763348d0485b819bbb2e84741150a17c6d8
+---
+
+import InlineFigure from '../../../components/InlineFigure.astro';
+import photo1 from './data-scientists-1.png';
+import photo2 from './data-scientists-2.png';
+import photo3 from './data-scientists-3.png';
+import photo4 from './data-scientists-4.png';
+import photo5 from './data-scientists-5.png';
+import photo6 from './data-scientists-6.png';
+import photo7 from './data-scientists-7.png';
+import photo8 from './data-scientists-8.png';
+
+Hace seis meses lancé Georgia Civic Data para depurar y unificar los datos públicos del estado de Georgia. Hasta la fecha he procesado más de 300 conjuntos de datos, todos disponibles gratis a través de una API.
+
+Claude Code, un modelo de lenguaje (LLM) equipado con herramientas de programación, escribe bajo mi dirección la mayor parte del código que uso para depurar los datos. Una pregunta que me hago una y otra vez es cuánto debo confiar en Claude Code para una tarea determinada. La respuesta cambia cada vez que sale un modelo nuevo y depende de qué tan bien haga esa tarea.
+
+Como la respuesta es cada vez más «bien» y «muy bien», me pregunto qué nos queda por hacer a los científicos de datos de carne y hueso.
+
+<InlineFigure src={photo1} alt="Cinco etapas de la evolución de las computadoras, desde las grandes máquinas de tubos de vacío hasta las computadoras de escritorio modernas, mientras el operador se encoge y se desanima" caption="A medida que las computadoras evolucionan y asumen más tareas que antes hacían las personas, al operador le queda cada vez menos por hacer." />
+
+A base de prueba y error, he desarrollado algunas reglas prácticas para estimar qué tan bien harán los LLM una tarea concreta y cuánto debería confiar en ellos. En este artículo intento explicarlas, al menos en lo que respecta a la ciencia de datos con los modelos más avanzados de diciembre de 2026.
+
+Para empezar, cuánto confío en los LLM depende de la tarea porque la calidad de los modelos varía según la tarea. No hay un grado de confianza que sea el adecuado en todas las situaciones. Confío casi al 100 % en que los modelos respondan bien a preguntas sobre hechos, como «¿Cuál es la capital de Bolivia?». Confío mucho menos en sus respuestas a preguntas subjetivas, como «¿Qué platos debería probar en Bolivia?».
+
+<InlineFigure src={photo2} alt="Un hombre frustrado frente a una portátil con Claude en pantalla, rodeado de decenas de platos bolivianos en una mesa redonda bajo la bandera de Bolivia" caption="Si haces una pregunta subjetiva como «¿Qué platos debería probar en Bolivia?», recibes una lista vaga de opciones en vez de una respuesta pensada para ti." />
+
+Veamos más a fondo esa diferencia.
+
+Durante el posentrenamiento, los LLM pasan por un proceso llamado aprendizaje por refuerzo con recompensas verificables (RLVR, por sus siglas en inglés). En el RLVR se les asignan tareas con respuestas claras y objetivas y se los califica según sus resultados. Esas respuestas se llaman «verificables» porque tanto los agentes y los programas como las personas pueden comprobar fácilmente si el modelo llegó a la respuesta correcta.
+
+Por ejemplo, 2 + 2 tiene una respuesta verificable. Si el modelo responde algo distinto de 4, se equivocó.
+
+El RLVR es tremendamente eficaz y gracias a él tenemos modelos de razonamiento. Una consecuencia de su eficacia es que los LLM sobresalen en tareas con respuestas verificables. Además, los mayores avances en las capacidades de los LLM se han dado en áreas en las que se aplica el RLVR.
+
+Las matemáticas y la programación son los campos por excelencia del RLVR. Eso explica por qué los LLM se destacan en ambos y por qué han mejorado tan rápido en ellos. Como la ciencia de datos combina los dos, los modelos también se destacan en ciencia de datos.
+
+<InlineFigure src={photo3} alt="Seis monitores de tubo, de 2022 a 2027 (¿?), muestran el paso de equivocarse al sumar 1 + 1 a resolver integrales, la hipótesis de Riemann y P = NP" caption="En campos con respuestas verificables, como las matemáticas, las capacidades de los LLM han crecido a un ritmo vertiginoso." />
+
+El aprendizaje por refuerzo con retroalimentación humana (RLHF, por sus siglas en inglés) complementa al RLVR. Es un método de posentrenamiento con el que se le enseña al modelo a realizar tareas que carecen de respuestas objetivas. Son tareas que requieren criterio humano y, por lo general, una persona califica los resultados del modelo.
+
+Entre las tareas que requieren RLHF hay cuestiones de gusto, redacción, ética y algunas decisiones estratégicas. En estos ámbitos suele ser difícil hablar de una única respuesta correcta. El RLHF funciona, aunque con menos eficacia que el RLVR.
+
+La calidad de la escritura es terreno del RLHF. No existe una única respuesta correcta y verificable a la pregunta de si un LLM escribe bien. Los laboratorios usan el RLHF para mejorar el estilo de redacción. Las personas califican los estilos u ordenan las muestras por preferencia, a menudo con criterios subjetivos.
+
+Una consecuencia de la mayor eficacia del RLVR frente al RLHF es que los modelos superan a los humanos en tareas verificables y objetivas, pero *algunas* personas *a veces* pueden igualar o superar a los modelos en tareas subjetivas sin una respuesta verificable.
+
+Hay otra forma de entender la diferencia entre RLVR y RLHF y la eficacia de cada uno. Los modelos trabajan sin descanso en un problema hasta encontrar la solución. Pero necesitan una solución concreta a la cual apuntar. Cuando no la hay, los LLM se inventan una meta y esperan que su solución, su definición de lo correcto, coincida con la tuya.
+
+<InlineFigure src={photo4} alt="En dos escenas, un conductor con cabeza de monitor maneja con confianza cuando un pasajero ingresa una ruta en el GPS y se queda desconcertado cuando está solo ante la indicación «Ingresa el destino»" caption="Con un destino claro, los modelos conducen de forma confiable. Si les toca elegir el destino, se quedan varados." />
+
+Eso explica por qué confío en los modelos más avanzados para las preguntas sobre hechos. Hay una respuesta verificable a «¿Cuál es la capital de Bolivia?» y los modelos de razonamiento modernos trabajan hasta encontrarla y confirmarla.
+
+En cambio, no hay una respuesta universal a «¿Qué platos debería probar en Bolivia?». Los modelos tienen que adivinar mis gustos y luego idear platos que los «resuelvan». Por lo general, le apuestan al aburrido gusto promedio.
+
+Pero ¿por qué algunas tareas no son verificables? Podríamos caer en la tautología de decir que no son verificables porque carecen de una única respuesta objetiva. Eso solo da pie a otra pregunta. ¿Por qué hay tareas que carecen de una única respuesta objetiva?
+
+Una de las razones es la falta de contexto. En el ejemplo de la comida, el modelo no sabe si prefiero lo dulce o lo salado, o si me da asco comer anticuchos de corazón de res. Sin ese contexto le cuesta acertar al recomendarme platos.
+
+A los LLM también les puede faltar contexto sobre los valores morales de las personas, sobre todo cuando entran en conflicto. Esto ocurre cuando actuar de acuerdo con un valor exige vulnerar otro. Por ejemplo, cuando decir la verdad implica herir a alguien y hacerlo sentir mal. En ese caso entran en conflicto la honestidad y la amabilidad.
+
+Lo que elegimos cuando dos valores compiten revela a cuál le damos más peso. Los LLM saben poco de esas preferencias. Aunque sepan que ser honesto es bueno y lastimar a alguien es malo, desconocen qué peso le daríamos a cada valor si entraran en conflicto.
+
+<InlineFigure src={photo5} alt="En un restaurante, a un robot con cabeza de monitor se le cruzan los cables al evaluar una lista de valores cuando un hombre con el pelo mal cortado le pregunta «¿Qué te parece mi corte de pelo?»" caption="Cuando la honestidad y la amabilidad entran en conflicto, los modelos no saben a cuál de las dos le daríamos más peso." />
+
+Así llego a mi regla práctica para decidir cuándo confiar en los modelos. Confío plenamente en que los LLM realizarán con precisión las tareas verificables, bien definidas y con respuestas correctas claras. Los modelos más avanzados buscarán la solución con insistencia y comprobarán su trabajo sobre la marcha. En cambio, cuando una tarea carece de una respuesta verificable, trabajo muy de cerca con los agentes de programación.
+
+Volvamos a los datos y veamos una situación que se me presentó en Georgia Civic Data.
+
+Estaba depurando un conjunto de datos de todos los condados de Georgia de los últimos diez años. Había datos evidentemente erróneos. En unos cuantos condados, los valores de un año a otro seguían una secuencia parecida a esta. 1,012, luego 1,265, luego **5** y después 1,173. El 5 era claramente un error.
+
+Pero el error no siempre era tan evidente. ¿Qué tal esta secuencia de valores anuales? 1,187, luego 1,037, luego **742** y después 1,077.
+
+Este ejemplo plantea dos decisiones que requieren criterio.
+
+1. ¿Qué hago con los datos erróneos?
+2. ¿Qué tan seguro debo estar de que un dato es erróneo para aplicar lo que decidí en el punto 1?
+
+No les dejo estas preguntas a los agentes de programación porque no hay respuestas claras y verificables.
+
+<InlineFigure src={photo6} alt="Una mujer toma vino y duda con el lápiz en la mano entre dos casillas marcadas «Bueno» y «Malo»" caption="Los juicios subjetivos nos obligan a trazar una línea entre lo «bueno» y lo «malo», incluso en los casos dudosos." />
+
+Respecto de la primera pregunta, se podría argumentar que debo conservar los datos erróneos porque aparecen en la fuente pública original. También se podría argumentar que no debo facilitarles a los usuarios datos que sé que son erróneos. Para tomar esa decisión hay que sopesar la fidelidad a la fuente y la precisión de los datos que se entregan a los usuarios. Me corresponde a mí decidir qué pesa más.
+
+Decidí reemplazar los datos erróneos por NULL. Luego tuve que decidir qué tan seguro debía estar de que un dato era «malo» para reemplazarlo por NULL. ¿Me arriesgo a descartar datos correctos con la esperanza de eliminar todos los erróneos o a conservar datos erróneos para no descartar ninguno correcto? Esa es otra decisión que nos toca a los humanos.
+
+Decidí considerar erróneo un dato si la probabilidad de que fuera correcto era inferior al 2 %. Elegí el 2 % porque quiero asegurarme de no reemplazar datos correctos por NULL. Le doy más importancia a conservar los datos correctos que a descartar los erróneos.
+
+En resumen, las cuestiones que siguen en manos humanas comparten varias características que se superponen.
+
+- Respuestas que no se pueden verificar
+- Subjetividad
+- Cuestiones de gusto
+- Decisiones entre valores en conflicto
+
+Por suerte, hay una particularidad en la forma en que las tareas pasan de no ser verificables a serlo. Basta con que una persona dé instrucciones claras.
+
+<InlineFigure src={photo7} alt="Un excursionista apoya la mano en el hombro de un robot con mochila y le señala el camino de la izquierda en una bifurcación al atardecer" caption="Una vez que una persona elige el camino, completar la caminata se convierte en una tarea verificable." />
+
+Volvamos al ejemplo de la depuración de datos. Una vez que tomo las dos decisiones sobre cómo tratar los datos erróneos, ya se puede verificar el resultado. Los modelos pueden aplicar con precisión y de manera sistemática mis reglas para reemplazar los datos erróneos por NULL. De hecho, pueden hacerlo mejor que yo. Así que debería delegar en un LLM la tarea de implementar mis decisiones.
+
+Debo revisar su trabajo como revisaría el de cualquier persona. Pero otros agentes pueden ayudarme con la revisión porque esas comprobaciones son tareas verificables. Basta con darle a un nuevo agente acceso a las reglas y al código y pedirle que compruebe que las reglas se aplican correctamente.
+
+Volvamos ahora a la gran pregunta del comienzo. ¿Qué nos queda a los científicos de datos? A día de hoy, 6 de diciembre de 2026, las tareas que no se pueden verificar siguen en manos humanas. Representan la mayor parte de nuestro trabajo si contamos las tareas, aunque muy poco si contamos las horas.
+
+¿En qué se nos va el tiempo? En depurar datos, configurar modelos y crear visualizaciones. Mientras lo hacemos, tomamos cientos de decisiones subjetivas, pero las tomamos rápido. La mayor parte del tiempo se nos va en ponerlas en práctica.
+
+La implementación es un trabajo difícil, técnico y lento. También es verificable, y por eso los LLM lo hacen mejor y más rápido que nosotros. Si nos quitan la tarea de llevar las decisiones a la práctica, nos queda tomarlas.
+
+<InlineFigure src={photo8} alt="Una científica de datos reflexiona recostada en un sofá de cuero en su oficina mientras la computadora de su escritorio zumba a toda marcha ejecutando código en Python" caption="Sin el trabajo de implementación, a la científica de datos le toca pensar y tomar decisiones mientras los modelos las ejecutan." />
+
+El problema es que a muchos científicos de datos, entre los que me incluyo, nos atrajeron a este campo los desafíos técnicos. Ahora que los modelos superan a casi todos los científicos de datos en ese trabajo técnico, debemos concentrarnos en aspectos del oficio que muchas veces no disfrutamos.
+
+Tenemos que sentirnos cómodos dedicándonos a cuestiones de gusto y de estética y a sopesar valores en conflicto. Ahí está nuestra ventaja competitiva frente a los modelos. A quienes se adapten a este cambio les irá muy bien.

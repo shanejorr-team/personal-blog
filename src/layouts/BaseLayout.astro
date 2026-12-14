@@ -1,8 +1,11 @@
 ---
+import { locale } from '../i18n';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
+
+const { path, href, lang, t, journal, writings, adoption } = locale(Astro.url);
 
 export interface Props {
   title: string;
@@ -18,7 +21,7 @@ export interface Props {
 
 const {
   title,
-  description = 'A photography journal and portfolio showcasing photo stories, travel photography, and creative work.',
+  description = t('A photography journal and portfolio showcasing photo stories, travel photography, and creative work.', 'Diario y portafolio de fotografía de viajes, historias y proyectos creativos.'),
   image = '/og-image.jpg',
   preloadImage,
   ogType = 'website',
@@ -32,7 +35,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,6 +47,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+
+    <link rel="alternate" hreflang="en" href={new URL(path, Astro.site)} />
+    <link rel="alternate" hreflang="es-419" href={new URL('/es' + path, Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(path, Astro.site)} />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={ogType} />
@@ -77,8 +84,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- RSS Feeds -->
-    <link rel="alternate" type="application/rss+xml" title="Photography Journal RSS" href="/rss-journal.xml" />
-    <link rel="alternate" type="application/rss+xml" title="Other Writings RSS" href="/rss-writings.xml" />
+    <link rel="alternate" type="application/rss+xml" title={journal + " RSS"} href={href('/rss-journal.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={writings + " RSS"} href={href('/rss-writings.xml')} />
+
+    {path.startsWith('/adoption') && (
+      <link rel="alternate" type="application/rss+xml" title={adoption + " RSS"} href={href('/rss-adoption.xml')} />
+    )}
 
     <!-- Preload critical images -->
     {preloadImage && (

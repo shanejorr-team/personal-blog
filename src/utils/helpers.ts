@@ -1,8 +1,9 @@
 /**
  * Format a date to a readable string
  */
-export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-US', {
+export function formatDate(date: Date, lang = 'en'): string {
+  return new Intl.DateTimeFormat(lang, {
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'long',
     day: 'numeric',

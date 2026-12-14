@@ -1,4 +1,5 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
+import { filterDrafts } from '../../../utils/helpers';
 import { getCollection } from 'astro:content';
 import {
   SOCIAL_IMAGE_SECTIONS,
@@ -15,14 +16,11 @@ export const getStaticPaths = (async () => {
 
   const paths = await Promise.all(
     sections.map(async ([section, collection]) => {
-      const posts = await getCollection(collection);
+      const posts = filterDrafts(await getCollection(collection));
       return posts
         .filter((post) => post.data.featuredImage)
         .map((post) => ({
-          // Match the slugs the post pages use (`post.slug`). The writings
-          // collection's legacy glob loader sets `slug` at runtime, but its
-          // type only declares `id`.
-          params: { section, slug: 'slug' in post ? post.slug : post.id },
+          params: { section, slug: post.id },
           props: { featuredImage: post.data.featuredImage! },
         }));
     }),

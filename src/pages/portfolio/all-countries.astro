@@ -1,39 +1,43 @@
 ---
+import { locale } from '../../i18n';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getCountryFeaturedPhotos } from '../../utils/db';
 import { processNavPhotos } from '../../utils/processPhotos';
 
+const { href, t, portfolio, photoText, place, lang } = locale(Astro.url);
+
 // Get one featured photo per country and process
 const countryPhotos = getCountryFeaturedPhotos();
-const countryImages = await processNavPhotos(countryPhotos);
+countryPhotos.sort((a, b) => place(a.country).localeCompare(place(b.country), lang));
+const countryImages = await processNavPhotos(countryPhotos.map(photoText));
 ---
 
 <BaseLayout
-  title="Browse by Country - Photography Portfolio"
-  description="Explore photography from around the world, organized by country."
+  title={t('Browse by Country - Photography Portfolio', 'Explorar por país - Portafolio fotográfico')}
+  description={t('Explore photography from around the world, organized by country.', 'Explora fotografías de todo el mundo organizadas por país.')}
 >
   <div class="container mx-auto px-4 py-12">
     <Breadcrumbs items={[
-      { label: 'Portfolio', href: '/portfolio' },
-      { label: 'All Countries' }
+      { label: portfolio, href: '/portfolio' },
+      { label: t('All Countries', 'Todos los países') }
     ]} />
 
     <div class="text-center mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4">Browse by Country</h1>
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">{t('Browse by Country', 'Explorar por país')}</h1>
       <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-        Explore photography from countries around the world
+        {t('Explore photography from countries around the world', 'Explora fotografías de distintos países del mundo')}
       </p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {countryImages.map((image) => {
-        const countrySlug = image.country.toLowerCase().replace(/\s+/g, '-');
+      {countryImages.map((image, i) => {
+        const countrySlug = countryPhotos[i].country.toLowerCase().replace(/\s+/g, '-');
 
         return (
           <a
-            href={`/portfolio/${countrySlug}`}
+            href={href(`/portfolio/${countrySlug}`)}
             class="group block overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow"
           >
             <div class="aspect-[3/2] overflow-hidden bg-gray-200 dark:bg-gray-700">

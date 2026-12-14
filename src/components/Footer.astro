@@ -1,4 +1,6 @@
 ---
+import { locale } from '../i18n';
+const { es, href, t, about, portfolio, journal, writings } = locale(Astro.url);
 const currentYear = new Date().getFullYear();
 ---
 
@@ -7,34 +9,34 @@ const currentYear = new Date().getFullYear();
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
       <!-- About -->
       <div>
-        <h3 class="text-lg font-semibold mb-4">About</h3>
+        <h3 class="text-lg font-semibold mb-4">{about}</h3>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Capturing the world with lens and word.
+          {t('Capturing the world with lens and word.', 'El mundo en imágenes y palabras.')}
         </p>
       </div>
 
       <!-- Quick Links -->
       <div>
-        <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+        <h3 class="text-lg font-semibold mb-4">{t('Quick Links', 'Enlaces rápidos')}</h3>
         <ul class="space-y-2 text-sm">
           <li>
-            <a href="/portfolio" class="nav-link">
-              Portfolio
+            <a href={href('/portfolio')} class="nav-link">
+              {portfolio}
             </a>
           </li>
           <li>
-            <a href="/journal" class="nav-link">
-              Photography Journal
+            <a href={href('/journal')} class="nav-link">
+              {journal}
             </a>
           </li>
           <li>
-            <a href="/writings" class="nav-link">
-              Other Writings
+            <a href={href('/writings')} class="nav-link">
+              {writings}
             </a>
           </li>
           <li>
-            <a href="/about" class="nav-link">
-              About
+            <a href={href('/about')} class="nav-link">
+              {about}
             </a>
           </li>
         </ul>
@@ -42,7 +44,7 @@ const currentYear = new Date().getFullYear();
 
       <!-- Social -->
       <div>
-        <h3 class="text-lg font-semibold mb-4">Connect</h3>
+        <h3 class="text-lg font-semibold mb-4">{t('Connect', 'Contacto')}</h3>
         <div class="flex space-x-4">
           <a
             href="https://instagram.com/shanejorr"
@@ -82,7 +84,8 @@ const currentYear = new Date().getFullYear();
     </div>
 
     <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700 text-center text-sm text-gray-600 dark:text-gray-400">
-      <p>&copy; {currentYear} Shane Orr. All rights reserved.</p>
+      {es && <p class="mb-2">Traducción del inglés con ayuda de inteligencia artificial.</p>}
+      <p>&copy; {currentYear} Shane Orr. {t('All rights reserved.', 'Todos los derechos reservados.')}</p>
     </div>
   </div>
 </footer>

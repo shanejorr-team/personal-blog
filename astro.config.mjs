@@ -4,8 +4,9 @@ import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import vercel from '@astrojs/vercel';
+import spanishFootnotes from './src/i18n/rehype-spanish.mjs';
 import remarkGfm from 'remark-gfm';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,10 +19,12 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 // date of each post's source file, with the frontmatter `date` and then the
 // file mtime as fallbacks for environments without full git history.
 
-/** Last git-commit date (ISO 8601) for a file, or null if unavailable. */
+/** Last git-commit date (ISO 8601) for a file, or null if unavailable.
+ * @param {string} filePath
+ */
 function gitLastmod(filePath) {
   try {
-    const out = execSync(`git log -1 --format=%cI -- "${filePath}"`, {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', filePath], {
       cwd: rootDir,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -32,7 +35,9 @@ function gitLastmod(filePath) {
   }
 }
 
-/** `date:` frontmatter value (YYYY-MM-DD) for a file, or null. */
+/** `date:` frontmatter value (YYYY-MM-DD) for a file, or null.
+ * @param {string} filePath
+ */
 function frontmatterDate(filePath) {
   try {
     const m = fs.readFileSync(filePath, 'utf8').match(/^date:\s*(\d{4}-\d{2}-\d{2})/m);
@@ -42,7 +47,9 @@ function frontmatterDate(filePath) {
   }
 }
 
-/** Filesystem mtime (ISO 8601) for a file, or null. */
+/** Filesystem mtime (ISO 8601) for a file, or null.
+ * @param {string} filePath
+ */
 function fileMtime(filePath) {
   try {
     return fs.statSync(filePath).mtime.toISOString();
@@ -51,10 +58,12 @@ function fileMtime(filePath) {
   }
 }
 
+/** @param {string} filePath */
 function resolveLastmod(filePath) {
   return gitLastmod(filePath) || frontmatterDate(filePath) || fileMtime(filePath);
 }
 
+/** @param {string | null | undefined} a @param {string} b */
 function maxIso(a, b) {
   if (!a) return b;
   if (!b) return a;
@@ -64,6 +73,7 @@ function maxIso(a, b) {
 /** Map of URL pathname -> lastmod string for pages we can date accurately. */
 function buildLastmodMap() {
   const map = new Map();
+  /** @type {Record<string, string>} */
   const sectionMax = {};
 
   // Folder-per-post collections -> /{base}/{folder}/
@@ -91,6 +101,10 @@ function buildLastmodMap() {
       if (!lastmod) continue;
       map.set(`${base}/${entry.name}/`, lastmod);
       sectionMax[base] = maxIso(sectionMax[base], lastmod);
+      const translation = resolveLastmod(index.replace(/index\.mdx?$/, 'es' + path.extname(index)));
+      const spanishDate = maxIso(translation, lastmod);
+      map.set('/es' + base + '/' + entry.name + '/', spanishDate);
+      sectionMax['/es' + base] = maxIso(sectionMax['/es' + base], spanishDate);
     }
   }
 
@@ -102,13 +116,19 @@ function buildLastmodMap() {
   // About page (standalone content file).
   const aboutFile = path.join(rootDir, 'src/content/pages/about.md');
   const aboutDate = gitLastmod(aboutFile) || fileMtime(aboutFile);
-  if (aboutDate) map.set('/about/', aboutDate);
+  if (aboutDate) {
+    map.set('/about/', aboutDate);
+    map.set('/es/about/', maxIso(resolveLastmod(aboutFile.replace('.md', '.es.md')), aboutDate));
+  }
 
   // Homepage reflects the newest content anywhere on the site.
-  let overall = null;
-  for (const value of map.values()) overall = maxIso(overall, value);
-  if (overall) map.set('/', overall);
-
+  for (const prefix of ['', '/es']) {
+    let overall;
+    for (const [route, date] of map) {
+      if (route.startsWith('/es/') === Boolean(prefix)) overall = maxIso(overall, date);
+    }
+    if (overall) map.set(prefix + '/', overall);
+  }
   return map;
 }
 
@@ -128,8 +148,23 @@ export default defineConfig({
   }),
   markdown: {
     remarkPlugins: [remarkGfm],
+    rehypePlugins: [spanishFootnotes],
   },
   integrations: [
+    {
+      name: 'spanish-routes',
+      hooks: {
+        'astro:config:setup'({ injectRoute }) {
+          // Render the same templates under both prefixes. Image endpoints are shared.
+          const pages = path.join(rootDir, 'src/pages');
+          for (const file of fs.readdirSync(pages, { recursive: true, encoding: 'utf8' })) {
+            if (!/\.astro$|^rss-.*\.xml\.ts$/.test(file)) continue;
+            const route = file.replace(/\.(astro|ts)$/, '').replace(/(^|\/)index$/, '');
+            injectRoute({ pattern: '/es/' + route, entrypoint: path.join(pages, file) });
+          }
+        },
+      },
+    },
     tailwind(),
     sitemap({
       filter: (page) => !page.includes('/encuentro'),

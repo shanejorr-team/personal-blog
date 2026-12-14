@@ -193,6 +193,15 @@ LFS downloads use bandwidth and replacing files adds new versions to remote stor
 
 ## Content Schemas
 
+### Bilingual publishing
+
+Use the project `translate` skill for Spanish content updates (`$translate` in Codex, `/translate` in Claude Code). Both use `.claude/skills/translate/SKILL.md` through the shared skills directory.
+
+- Write and import in English. Generate static Spanish pages at `/es/` using the same Astro templates. Use `locale(Astro.url)` for interface strings, dates, links and photo metadata. Preserve English identifiers for routes, filters and database queries. Both versions of Encuentro must stay out of the sitemap and have noindex metadata.
+- After English edits or photo imports, run `npm run translate:pending`. Translate pending content directly into natural Latin American Spanish, keeping the author's voice and legal precision. Do not send personal material to an external translation service without approval. The optional `npm run translate` command uses the paid Gemini API and rewrites changed translations in full.
+- Keep Spanish posts beside `index.md[x]` as `es.md[x]` with matching extension. For pages use `about.es.md`. Translate title, description, location when present, all prose, notes, captions, carousel labels and alt text. Retain imports, links, citations, filenames and JSX. Add `/es` to site page links. Reuse English dates, tags, draft status and featured images through `src/i18n/content.ts`. Set `sourceHash` from the pending report after translating. Skip drafts.
+- Fill missing keys in `src/i18n/es.json` under `places`, `captions` and `tags`. Keep English SQLite and CSV input unchanged. Run `npm run build` followed by `npm run test:i18n` and review both versions. Include translations in the same commit as their source.
+
 ### Photography Journal Posts
 Location: `src/content/photography-journal/{slug}/index.mdx`
 

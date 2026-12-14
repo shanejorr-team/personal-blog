@@ -1,10 +1,13 @@
 ---
+import { locale } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import PhotoGridItem from '../../components/PhotoGridItem.astro';
 import { getAllCountries, getCountryPhotos } from '../../utils/db';
 import { processPhotos } from '../../utils/processPhotos';
+
+const { t, portfolio, photoText, place, lang } = locale(Astro.url);
 
 export async function getStaticPaths() {
   const countries = getAllCountries();
@@ -14,15 +17,16 @@ export async function getStaticPaths() {
   }));
 }
 
-const { country } = Astro.props;
+const { country: countryKey } = Astro.props;
+const country = place(countryKey);
 
 // Get and process photos
-const photos = getCountryPhotos(country);
-const countryImages = await processPhotos(photos);
+const photos = getCountryPhotos(countryKey);
+const countryImages = await processPhotos(photos.map(photoText));
 
 // Group images by location
-const imagesByLocation = countryImages.reduce((acc, image) => {
-  const location = image.location || 'Other';
+const imagesByLocation = countryImages.reduce((acc, image, i) => {
+  const location = photos[i].location;
   if (!acc[location]) {
     acc[location] = [];
   }
@@ -32,17 +36,17 @@ const imagesByLocation = countryImages.reduce((acc, image) => {
 
 // Sort locations alphabetically
 const sortedLocations = Object.entries(imagesByLocation).sort((a, b) =>
-  a[0].localeCompare(b[0])
+  place(a[0]).localeCompare(place(b[0]), lang)
 );
 ---
 
 <BaseLayout
-  title={`${country} - Photography Portfolio`}
-  description={`Browse my photography from ${country}, organized by location.`}
+  title={`${country} - ${t('Photography Portfolio', 'Portafolio fotográfico')}`}
+  description={t(`Browse my photography from ${country}, organized by location.`, 'Explora mis fotografías de ' + country + ' por lugar.')}
 >
   <div class="container mx-auto px-4 py-12">
     <Breadcrumbs items={[
-      { label: 'Portfolio', href: '/portfolio' },
+      { label: portfolio, href: '/portfolio' },
       { label: country }
     ]} />
 
@@ -53,7 +57,7 @@ const sortedLocations = Object.entries(imagesByLocation).sort((a, b) =>
     {sortedLocations.map(([location, images]) => (
       <section class="mb-16" id={location.toLowerCase().replace(/\s+/g, '-')}>
         <div class="mb-6">
-          <h2 class="text-3xl font-bold">{location}</h2>
+          <h2 class="text-3xl font-bold">{place(location)}</h2>
         </div>
 
         <div class="flex flex-wrap gap-4 justify-start">
@@ -67,7 +71,7 @@ const sortedLocations = Object.entries(imagesByLocation).sort((a, b) =>
     {countryImages.length === 0 && (
       <div class="text-center py-12">
         <p class="text-gray-600 dark:text-gray-400">
-          No photos found for {country}.
+          {t('No photos found for ', 'No se encontraron fotos de ')}{country}.
         </p>
       </div>
     )}

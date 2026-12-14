@@ -1,5 +1,7 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { locale } from '../../i18n';
+import { render } from 'astro:content';
+import { localize, postPaths } from '../../i18n/content';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -7,36 +9,30 @@ import BackLink from '../../components/BackLink.astro';
 import { formatDate } from '../../utils/helpers';
 import { getSocialImagePath } from '../../utils/socialImage';
 
+const { es, href, lang, tagName, t, adoption } = locale(Astro.url);
+
 export async function getStaticPaths() {
-  const posts = await getCollection('adoption');
-  return posts.map(post => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
+  return postPaths('adoption');
 }
 
-type Props = {
-  post: CollectionEntry<'adoption'>;
-};
-
-const { post } = Astro.props;
-const { Content } = await post.render();
+const post = await localize(Astro.props.original, es);
+const { Content } = await render(post.entry);
 ---
 
 <BaseLayout
-  title={`${post.data.title} - Adoption`}
+  title={`${post.data.title} - ${adoption}`}
   description={post.data.description}
   image={getSocialImagePath('adoption', post.slug, post.data.featuredImage)}
   ogType="article"
   publishedDate={post.data.date}
   author="Shane Orr"
-  section="Adoption"
-  tags={post.data.tags}
+  section={adoption}
+  tags={post.data.tags.map(tagName)}
 >
   <article class="container mx-auto px-4 py-12">
     <Breadcrumbs
       items={[
-        { label: 'Adoption', href: '/adoption' },
+        { label: adoption, href: '/adoption' },
         { label: post.data.title }
       ]}
     />
@@ -46,10 +42,10 @@ const { Content } = await post.render();
       <div class="flex flex-wrap gap-2 mb-4">
         {post.data.tags.map(tag => (
           <a
-            href={`/adoption?tag=${encodeURIComponent(tag)}`}
+            href={href(`/adoption?tag=${encodeURIComponent(tag)}`)}
             class="text-xs px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
           >
-            {tag}
+            {tagName(tag)}
           </a>
         ))}
       </div>
@@ -66,7 +62,7 @@ const { Content } = await post.render();
         datetime={post.data.date.toISOString()}
         class="text-gray-600 dark:text-gray-400"
       >
-        {formatDate(post.data.date)}
+        {formatDate(post.data.date, lang)}
       </time>
     </header>
 
@@ -92,6 +88,6 @@ const { Content } = await post.render();
     </div>
 
     <!-- Navigation -->
-    <BackLink href="/adoption" label="Back to Adoption" />
+    <BackLink href="/adoption" label={t('Back to Adoption', 'Volver a Adopción')} />
   </article>
 </BaseLayout>

@@ -1,4 +1,6 @@
 ---
+import { locale } from '../i18n';
+const { href, home, t } = locale(Astro.url);
 export interface Props {
   items: { label: string; href?: string }[];
 }
@@ -6,11 +8,11 @@ export interface Props {
 const { items } = Astro.props;
 ---
 
-<nav aria-label="Breadcrumb" class="mb-8">
-  <ol class="flex items-center space-x-2 text-sm">
+<nav aria-label={t('Breadcrumb', 'Ruta de navegación')} class="mb-8">
+  <ol class="flex items-center space-x-2 text-sm [overflow-wrap:anywhere]">
     <li>
-      <a href="/" class="nav-link">
-        Home
+      <a href={href('/')} class="nav-link">
+        {home}
       </a>
     </li>
     {items.map((item, index) => (
@@ -18,7 +20,7 @@ const { items } = Astro.props;
         <span class="text-gray-400 dark:text-gray-600">/</span>
         {item.href && index < items.length - 1 ? (
           <a
-            href={item.href}
+            href={href(item.href)}
             class="nav-link"
           >
             {item.label}

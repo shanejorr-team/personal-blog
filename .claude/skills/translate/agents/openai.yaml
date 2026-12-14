@@ -1,0 +1,4 @@
+interface:
+  display_name: "Translate the blog"
+  short_description: "Update Latin American Spanish posts and photo captions"
+  default_prompt: "Use $translate to update pending Spanish translations in this blog and verify the bilingual build."

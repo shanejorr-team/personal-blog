@@ -1,4 +1,6 @@
 ---
+import { locale } from '../i18n';
+const { es, t } = locale(Astro.url);
 /**
  * CardCarousel - One-at-a-time image carousel that opens the site Lightbox
  *
@@ -46,7 +48,7 @@ interface Props {
   group?: string;
 }
 
-const { cards, label = 'Image carousel', group = 'card-carousel' } = Astro.props;
+const { cards, label = t('Image carousel', 'Carrusel de imágenes'), group = 'card-carousel' } = Astro.props;
 
 // Same lightbox and LQIP settings as portfolio photos (src/utils/processPhotos.ts),
 // except the lightbox image is never upscaled past the original width
@@ -96,7 +98,7 @@ const sizes = '340px';
   class="card-carousel"
   data-card-carousel
   role="region"
-  aria-roledescription="carousel"
+  aria-roledescription={t('carousel', 'carrusel')}
   aria-label={label}
   style={`--cc-frame-width: ${frameWidth}; --cc-aspect: ${aspectRatio};`}
 >
@@ -105,8 +107,8 @@ const sizes = '340px';
       <button
         type="button"
         class="photo-grid-item cc-slide"
-        aria-roledescription="slide"
-        aria-label={`${index + 1} of ${slides.length}: ${slide.alt}. Open larger view.`}
+        aria-roledescription={t('slide', 'diapositiva')}
+        aria-label={`${index + 1} ${t('of', 'de')} ${slides.length}: ${slide.alt} ${t('Open larger view.', 'Ampliar imagen.')}`}
         data-group={group}
         data-index={index}
         data-lightbox-src={slide.lightboxSrc}
@@ -135,17 +137,17 @@ const sizes = '340px';
       <span data-cc-current>1</span> / {slides.length}
     </span>
     <div class="cc-buttons">
-      <button type="button" class="cc-button" data-cc-prev aria-label="Previous card" disabled>
+      <button type="button" class="cc-button" data-cc-prev aria-label={t('Previous card', 'Tarjeta anterior')} disabled>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <button type="button" class="cc-button" data-cc-next aria-label="Next card">
+      <button type="button" class="cc-button" data-cc-next aria-label={t('Next card', 'Tarjeta siguiente')}>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
       </button>
-      <button type="button" class="cc-button" data-cc-expand aria-label="Enlarge card" title="Enlarge">
+      <button type="button" class="cc-button" data-cc-expand aria-label={t('Enlarge card', 'Ampliar tarjeta')} title={t('Enlarge', 'Ampliar')}>
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 3 21 3 21 9"></polyline>
           <polyline points="9 21 3 21 3 15"></polyline>
@@ -155,6 +157,7 @@ const sizes = '340px';
       </button>
     </div>
   </div>
+  {es && <p data-cc-caption aria-live="polite" class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">{slides[0]?.alt}</p>}
 </div>
 
 <Lightbox />
@@ -283,6 +286,7 @@ const sizes = '340px';
       const next = root.querySelector<HTMLButtonElement>('[data-cc-next]');
       const expand = root.querySelector<HTMLButtonElement>('[data-cc-expand]');
       const current = root.querySelector<HTMLElement>('[data-cc-current]');
+      const caption = root.querySelector<HTMLElement>('[data-cc-caption]');
       if (!track || slides.length === 0) return;
 
       let index = 0;
@@ -291,6 +295,7 @@ const sizes = '340px';
       const clamp = (i: number) => Math.max(0, Math.min(slides.length - 1, i));
 
       const render = () => {
+        if (caption) caption.textContent = slides[index].dataset.alt ?? '';
         if (current) current.textContent = String(index + 1);
         if (prev) prev.disabled = index === 0;
         if (next) next.disabled = index === slides.length - 1;

@@ -1,8 +1,12 @@
 ---
+import { locale } from '../i18n';
+import LanguageToggle from '../components/LanguageToggle.astro';
 import { Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Lightbox from '../components/Lightbox.astro';
 import '../styles/global.css';
+
+const { lang, t } = locale(Astro.url);
 
 const photoModules = import.meta.glob<{ default: ImageMetadata }>(
   '/src/photography/encuentro/*.jpg',
@@ -47,14 +51,14 @@ const ROW_HEIGHT = 280;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/favicon.png" />
 
     <title>Encuentro</title>
-    <meta name="description" content="A private family album." />
+    <meta name="description" content={t('A private family album.', 'Álbum familiar privado.')} />
 
     <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet, noai, noimageai" />
     <meta name="googlebot" content="noindex, nofollow, noimageindex" />
@@ -77,8 +81,9 @@ const ROW_HEIGHT = 280;
     class="bg-white text-gray-900 min-h-screen"
     data-lightbox-allow-download="true"
   >
-    <header class="border-b border-gray-200 py-5 text-center">
-      <span class="text-sm font-semibold tracking-[0.4em] text-gray-600">ENCUENTRO</span>
+    <header class="relative border-b border-gray-200 py-5 text-center">
+      <span class="text-xs sm:text-sm font-semibold tracking-wider sm:tracking-[0.4em] text-gray-600">ENCUENTRO</span>
+      <div class="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2"><LanguageToggle /></div>
     </header>
 
     <main class="container mx-auto px-4 py-12 md:py-16">
@@ -86,7 +91,7 @@ const ROW_HEIGHT = 280;
         <h1 class="encuentro-title text-7xl md:text-8xl mb-6 leading-none">Encuentro</h1>
         <div class="encuentro-divider mx-auto mb-6" aria-hidden="true"></div>
         <p class="text-base md:text-lg text-gray-700 leading-loose tracking-wide">
-          April 9, 2026<br />
+          {t('April 9, 2026', '9 de abril de 2026')}<br />
           Bogotá, Colombia
         </p>
       </section>
@@ -103,7 +108,7 @@ const ROW_HEIGHT = 280;
               src="https://pub-f4833d2b192d47bba0b114ceec61d2f3.r2.dev/encuentro-video.mp4"
               type="video/mp4"
             />
-            Your browser does not support the video tag.
+            {t('Your browser does not support the video tag.', 'Tu navegador no admite la reproducción de video.')}
           </video>
         </div>
       </section>
@@ -118,7 +123,7 @@ const ROW_HEIGHT = 280;
               <button
                 type="button"
                 class="photo-grid-item block w-full h-full overflow-hidden rounded-sm cursor-zoom-in"
-                aria-label={`Open photo ${photo.filename}`}
+                aria-label={`${t('Open photo', 'Abrir foto')} ${photo.filename}`}
                 data-group="encuentro"
                 data-index={index}
                 data-lightbox-src={photo.lightboxSrc}
@@ -146,8 +151,8 @@ const ROW_HEIGHT = 280;
                 href={photo.originalSrc}
                 download={photo.filename}
                 class="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 hover:bg-black/90 transition-opacity duration-200"
-                aria-label={`Download ${photo.filename}`}
-                title="Download full-resolution photo"
+                aria-label={`${t('Download', 'Descargar')} ${photo.filename}`}
+                title={t('Download full-resolution photo', 'Descargar foto en resolución completa')}
                 onclick="event.stopPropagation();"
               >
                 <svg
