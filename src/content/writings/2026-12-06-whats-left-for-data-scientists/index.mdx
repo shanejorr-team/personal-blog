@@ -1,0 +1,191 @@
+---
+title: "What's Left for Data Scientists?"
+description: "What cleaning Georgia's public data taught me about when to trust LLMs and which decisions still need human judgment."
+date: 2026-12-13
+featuredImage: ./featured.png
+tags: ["AI", "data science"]
+draft: false
+---
+
+import InlineFigure from '../../../components/InlineFigure.astro';
+import photo1 from './data-scientists-1.png';
+import photo2 from './data-scientists-2.png';
+import photo3 from './data-scientists-3.png';
+import photo4 from './data-scientists-4.png';
+import photo5 from './data-scientists-5.png';
+import photo6 from './data-scientists-6.png';
+import photo7 from './data-scientists-7.png';
+import photo8 from './data-scientists-8.png';
+
+I launched Georgia Civic Data six months ago to clean and consolidate Georgia's public data. To
+date, I have processed over 300 datasets, all of which are freely available through an API.
+
+Claude Code, an LLM with a coding harness, writes most of the data-cleaning code, with my
+guidance. A question I continuously revisit is how much trust I should place in Claude Code on a
+given task. The answer, which changes with each model release, depends on how well Claude Code performs
+on the task.
+
+As the answer increasingly becomes "good" and "very good," I then wonder what is left for human
+data scientists.
+
+<InlineFigure src={photo1} alt="Five-stage evolution from vacuum-tube mainframes to modern desktop computers as the human operator shrinks and becomes dejected" caption="As computers evolve and take on more of the work humans once did, less and less remains for the human operator." />
+
+Through trial and error, I developed working heuristics on how good LLMs will be at a specific
+task and how much trust I should place in them. This post attempts to communicate my heuristics,
+at least as they relate to data science with frontier models in December 2026.
+
+To start, the amount of trust I place in LLMs depends on the task because model quality depends
+on the task. There is no single correct amount of trust applicable to all situations. I have
+nearly 100% trust in models to accurately answer factual questions, such as "What is the capital
+of Bolivia?" I have much less trust for subjective questions, such as "What foods should I try in
+Bolivia?"
+
+<InlineFigure src={photo2} alt="Man frustrated at a laptop open to Claude surrounded by dozens of Bolivian dishes at a round table beneath a Bolivian flag" caption="Ask a subjective question like 'What foods should I try in Bolivia?' and you get a vague list of options rather than a tailored answer." />
+
+Let's dive deeper into this distinction.
+
+In post-training, LLMs undergo a process called Reinforcement Learning with Verifiable Rewards
+(RLVR). In RLVR, models are given tasks with clear, objective answers and are graded on their
+results. These clear answers are called "verifiable" because agents, programs, and humans can
+easily verify that the model arrived at the right answer.
+
+For example, 2 + 2 has a verifiable answer. The model is wrong if its answer is not 4.
+
+RLVR is wickedly effective and brought us reasoning models. A byproduct of RLVR's effectiveness
+is that LLMs excel at tasks with verifiable answers. Additionally, the largest gains in LLM
+functionality have occurred in areas where RLVR is deployed.
+
+Math and coding are the quintessential RLVR domains, and this explains why LLMs excel at these
+subjects and why models have improved so rapidly in them. Since data science is a combination of
+both domains, models excel at data science as well.
+
+<InlineFigure src={photo3} alt="Six CRT monitors from 2022 to 2027 (?), progressing from failing 1+1 to solving integrals, the Riemann Hypothesis, and P=NP" caption="In verifiable domains like math, LLM capabilities have compounded at breakneck speed." />
+
+Reinforcement Learning with Human Feedback (RLHF) complements RLVR. It is a post-training method
+that teaches the model to complete tasks that lack objective answers. These are tasks that
+require human judgment, and a human typically scores the model outputs.
+
+Tasks requiring RLHF include matters of taste, prose, ethics, and some strategy scenarios. These
+areas often evade singular right answers. RLHF works, but not as effectively as RLVR.
+
+Writing quality is an RLHF domain. There is not one verifiable right answer on whether an LLM
+produces a quality writing style. Labs use RLHF to improve writing style, where humans grade or
+rank style, often using subjective criteria.
+
+A byproduct of RLVR's effectiveness compared to RLHF is that models beat humans at
+verifiable—objective—tasks, but *some* humans can *sometimes* match or exceed models in
+non-verifiable—subjective—tasks.
+
+Here is another way to view the difference between RLVR and RLHF and the effectiveness of each:
+Models relentlessly work through problems until they find solutions. But the problems need
+concrete solutions to work towards. Without concrete solutions, LLMs create solutions to strive
+towards and hope that their solution—their definition of right—is yours.
+
+<InlineFigure src={photo4} alt="Two car scenes with a CRT-headed computer driver: one confident with a human passenger entering a GPS route, one confused alone with a blank 'Enter destination' prompt" caption="Given a clear destination, models drive reliably; left to pick the destination themselves, they stall." />
+
+This explains why I trust frontier models with factual questions. There is one verifiable answer
+to "What is the capital of Bolivia?" and modern reasoning models work until they find and
+confirm the answer.
+
+Conversely, there is not one canonical answer to "What foods should I try in Bolivia?" Models
+have to guess about my tastes and then create foods to "solve" this taste. Typically, they will
+guess the boring, median taste.
+
+But why are some tasks not verifiable? Tautologically, we might say some tasks are not verifiable
+because they lack a single objective answer. But this just raises the question: Why do some
+tasks lack a single objective answer?
+
+Lack of context is one driver. In our food example, the model does not know whether I
+like sweet or salty foods, or whether I'm grossed out by eating anticuchos (cow hearts). It
+cannot accurately recommend foods without this context.
+
+LLMs may also lack context of people's moral values, especially when they conflict. Values can
+conflict when acting on one value requires violating another. An example is when being honest
+requires hurting someone and making them feel bad. Here, values of honesty and kindness
+conflict.
+
+Our choices when confronting competing values reveal our value preferences. LLMs, however, know
+little about these preferences. Even if they know that honesty is good and hurting people is
+bad, they do not know how we would weigh these values when they conflict.
+
+<InlineFigure src={photo5} alt="CRT-headed robot in a diner booth short-circuiting over a list of values when a man with a patchy haircut asks 'How do you like my haircut?'" caption="When values like honesty and kindness conflict, models don't know how we would weigh the trade-off." />
+
+This leads me to my heuristic for trusting models. I fully trust LLMs to accurately complete
+verifiable and well-defined tasks with clear right answers. Frontier models will persistently
+pursue the solution, all while checking their work. Conversely, I take a hands-on approach with
+coding agents on tasks lacking verifiable answers.
+
+Now let's return to data and talk about a situation I faced with Georgia Civic Data.
+
+I was cleaning a dataset containing data for all Georgia counties over the past ten years. The
+dataset held obviously bad data. For a handful of counties, the yearly sequence of data looked
+something like 1,012; 1,265; **5**; 1,173. The 5 was clearly wrong.
+
+But it was not always obvious the data was bad. What about this sequence: 1,187; 1,037; **742**;
+1,077?
+
+This example raises two judgment calls:
+
+1. What should I do with bad data?
+2. How sure do I have to be that the data is bad to invoke 1?
+
+I do not hand these questions over to coding agents because there are no clear, verifiable
+answers.
+
+<InlineFigure src={photo6} alt="Woman sipping wine while hesitating with a pencil between two checkboxes labeled Good and Bad" caption="Subjective judgments force us to draw a line between 'good' and 'bad,' even for borderline cases." />
+
+Regarding the first question, you can make an argument that I should keep the bad data since it
+is in the publicly produced source data. Conversely, you can claim that I should not knowingly
+serve bad data to users. This decision requires weighing fidelity to the source data against
+delivering accurate data to users. I should make this trade-off.
+
+I decided to NULL bad data. Given this choice, I then had to decide how confident I had to be in
+the data's "badness" before NULLing it. Do I risk NULLing good data in the hopes of removing all
+bad data or risk keeping bad data so no good data is NULLed? This is another trade-off for humans.
+
+I decided that a data point is bad if there is less than a 2% chance it is correct. I picked 2%
+because I want to ensure I am not NULLing good data. I am valuing keeping correct data over
+discarding bad data.
+
+In summary, questions remaining in human hands have these overlapping characteristics:
+
+- non-verifiable answers
+- subjectivity
+- matters of taste
+- trade-offs between values
+
+There is a convenient property, however, about how non-verifiable tasks turn into verifiable
+ones: non-verifiable tasks become verifiable once humans provide clear guidance.
+
+<InlineFigure src={photo7} alt="Human hiker resting a hand on a backpack-wearing robot's shoulder and pointing toward the left branch of a forked dirt trail at sunset" caption="Once a human chooses which path to take, completing the hike becomes a verifiable task." />
+
+Let's return to my data-cleaning example. Once I make the two decisions about handling bad data,
+those issues become verifiable. Models can consistently and accurately implement my rules for
+NULLing bad data. In fact, they can do it better than I. Therefore, I should hand over to an LLM
+the task of implementing my decisions.
+
+I should check its work, as I would check the work of any human. But other agents can help me
+check the work since these checks are verifiable tasks. Give a fresh agent access to the rules
+and the codebase and tell it to ensure the rules are properly applied.
+
+Now let's return to the grand question I asked at the start: What's left for data scientists? As
+of today—December 6, 2026—non-verifiable tasks still remain in human hands. This is most of
+our work taskwise, although it is little of our work timewise.
+
+Timewise, we are cleaning data, setting up models, and making visualizations. We make hundreds
+of subjective decisions during this work, but these decisions are quick. Most of our time is
+spent implementing the decisions.
+
+Implementation is hard, technical, and time-consuming work. It is also verifiable, and because of
+this, LLMs do it better and faster than we do. Stripped of implementing decisions, we are left with
+making them.
+
+<InlineFigure src={photo8} alt="Female data scientist reclining thoughtfully on a leather office couch while a desktop computer at her desk hums intensely running Python code" caption="Stripped of implementation work, the data scientist's job is to think and make judgment calls while models execute." />
+
+The challenge is that many data scientists, myself included, gravitated to the field for the
+technical challenges. Now that models exceed almost all data scientists in this technical work,
+we must focus our attention on aspects of the job we often do not enjoy.
+
+We must become comfortable focusing on questions of taste, aesthetics, and weighing competing
+values. This is our competitive advantage over models, and those embracing this change will
+thrive.

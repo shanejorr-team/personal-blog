@@ -280,6 +280,8 @@ The `InlineFigure` component provides:
 
 **Note:** Images are co-located with the post for easier management. Each post folder contains the MDX file and all its illustrations. The slug is derived from the folder name.
 
+**Generating illustrations:** Use the `blog-illustrations` skill (`.agents/skills/blog-illustrations/SKILL.md` / `.claude/skills/blog-illustrations/SKILL.md`) whenever creating hero or inline illustrations or converting `{/* Illustration note ... */}` comments, so all posts maintain the site's light color-pencil style, 16:9 2K PNG dimensions, and style-anchor references.
+
 **Image carousel with lightbox (MDX):**
 
 For a set of tall, text-heavy images (e.g. story cards), `CardCarousel` shows one image at a time in a swipeable carousel with previous/next and enlarge buttons. Clicking an image or the enlarge button opens the site Lightbox, where the arrows scroll through the whole set. The Lightbox shows no caption block for these images, and they get the freed height.
