@@ -124,6 +124,7 @@ Use one `CardCarousel` per page (it renders its own Lightbox). Example: `src/con
 - **Journal/Writings images**: Co-located in post folders
 - Keep full-resolution portfolio and journal JPEGs in a separate private archive. Commit web exports through Git LFS.
 - Astro emits the source exports and generates URLs for Vercel to resize on request.
+- Social link previews use a 1200×630 JPEG cropped from each post's hero, generated at build time at `/og/{section}/{slug}.jpg` (`src/utils/socialImage.ts`).
 
 ### Prepare JPEGs
 
@@ -202,6 +203,7 @@ Keep `imagesConfig.sizes` in `astro.config.mjs` in sync with the image component
 | Portfolio Grids | Native | 2560px long edge (280px row height) |
 | Journal/Writings Thumbnails | 16:9 | 800×450px |
 | Journal Hero | Native | 1792px display request |
+| Social Preview | 1.91:1 | 1200×630px JPEG, generated from the hero |
 
 - **Portfolio**: Native aspect ratios preserved in justified grid layout
 - **Thumbnails**: 16:9 with `object-fit: cover`

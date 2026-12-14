@@ -558,6 +558,7 @@ Requested display sizes and quality settings:
 | Post hero images | 1792px     | 90%     | AVIF, WebP |
 | Inline images    | 1792px     | 90%     | AVIF, WebP |
 | LQIP placeholder | 20px       | 20%     | WebP       |
+| Social preview   | 1200×630   | 82%     | JPEG       |
 
 **Configuration locations:**
 
@@ -566,6 +567,13 @@ Requested display sizes and quality settings:
 - Hero images: `src/pages/journal/[slug].astro` and `src/pages/writings/[slug].astro`
 - Inline images: `src/components/InlineFigure.astro`
 - Card carousel (slides and lightbox): `src/components/CardCarousel.astro`
+- Social preview images: `src/utils/socialImage.ts`
+
+**Social preview images (Open Graph / Twitter cards):**
+
+- Journal, writings and adoption posts with a `featuredImage` get a 1200×630 JPEG preview, center-cropped from the hero. The build writes it with Sharp to `/og/{journal|writings|adoption}/{slug}.jpg` through the static endpoint `src/pages/og/[section]/[slug].jpg.ts`.
+- The post pages pass `getSocialImagePath()` to `BaseLayout`, which uses it for `og:image` and `twitter:image`. Do not pass `featuredImage.src`: that is the full original, often 8–10 MB, which exceeds the preview-image limits of X, LinkedIn and Facebook.
+- Pages without a post hero use `public/og-image.jpg` (1200×630). The adoption index uses `public/adoption-og.jpg`.
 
 ### Dark Mode
 - Implemented with Tailwind's `dark:` classes
