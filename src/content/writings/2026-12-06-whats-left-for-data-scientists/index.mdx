@@ -9,13 +9,21 @@ draft: false
 
 import InlineFigure from '../../../components/InlineFigure.astro';
 import photo1 from './data-scientists-1.png';
+import photo1Mobile from './data-scientists-1-mobile.png';
 import photo2 from './data-scientists-2.png';
+import photo2Mobile from './data-scientists-2-mobile.png';
 import photo3 from './data-scientists-3.png';
+import photo3Mobile from './data-scientists-3-mobile.png';
 import photo4 from './data-scientists-4.png';
+import photo4Mobile from './data-scientists-4-mobile.png';
 import photo5 from './data-scientists-5.png';
+import photo5Mobile from './data-scientists-5-mobile.png';
 import photo6 from './data-scientists-6.png';
+import photo6Mobile from './data-scientists-6-mobile.png';
 import photo7 from './data-scientists-7.png';
+import photo7Mobile from './data-scientists-7-mobile.png';
 import photo8 from './data-scientists-8.png';
+import photo8Mobile from './data-scientists-8-mobile.png';
 
 I launched Georgia Civic Data six months ago to clean and consolidate Georgia's public data. To
 date, I have processed over 300 datasets, all of which are freely available through an API.
@@ -28,7 +36,7 @@ on the task.
 As the answer increasingly becomes "good" and "very good," I then wonder what is left for human
 data scientists.
 
-<InlineFigure src={photo1} alt="Five-stage evolution from vacuum-tube mainframes to modern desktop computers as the human operator shrinks and becomes dejected" caption="As computers evolve and take on more of the work humans once did, less and less remains for the human operator." />
+<InlineFigure src={photo1} mobileSrc={photo1Mobile} alt="Five-stage evolution from vacuum-tube mainframes to modern desktop computers as the human operator shrinks and becomes dejected" caption="As computers evolve and take on more of the work humans once did, less and less remains for the human operator." />
 
 Through trial and error, I developed working heuristics on how good LLMs will be at a specific
 task and how much trust I should place in them. This post attempts to communicate my heuristics,
@@ -40,7 +48,7 @@ nearly 100% trust in models to accurately answer factual questions, such as "Wha
 of Bolivia?" I have much less trust for subjective questions, such as "What foods should I try in
 Bolivia?"
 
-<InlineFigure src={photo2} alt="Man frustrated at a laptop open to Claude surrounded by dozens of Bolivian dishes at a round table beneath a Bolivian flag" caption="Ask a subjective question like 'What foods should I try in Bolivia?' and you get a vague list of options rather than a tailored answer." />
+<InlineFigure src={photo2} mobileSrc={photo2Mobile} alt="Man frustrated at a laptop open to Claude surrounded by dozens of Bolivian dishes at a round table beneath a Bolivian flag" caption="Ask a subjective question like 'What foods should I try in Bolivia?' and you get a vague list of options rather than a tailored answer." />
 
 Let's dive deeper into this distinction.
 
@@ -59,7 +67,7 @@ Math and coding are the quintessential RLVR domains, and this explains why LLMs 
 subjects and why models have improved so rapidly in them. Since data science is a combination of
 both domains, models excel at data science as well.
 
-<InlineFigure src={photo3} alt="Six CRT monitors from 2022 to 2027 (?), progressing from failing 1+1 to solving integrals, the Riemann Hypothesis, and P=NP" caption="In verifiable domains like math, LLM capabilities have compounded at breakneck speed." />
+<InlineFigure src={photo3} mobileSrc={photo3Mobile} alt="Six CRT monitors from 2022 to 2027 (?), progressing from failing 1+1 to solving integrals, the Riemann Hypothesis, and P=NP" caption="In verifiable domains like math, LLM capabilities have compounded at breakneck speed." />
 
 Reinforcement Learning with Human Feedback (RLHF) complements RLVR. It is a post-training method
 that teaches the model to complete tasks that lack objective answers. These are tasks that
@@ -81,7 +89,7 @@ Models relentlessly work through problems until they find solutions. But the pro
 concrete solutions to work towards. Without concrete solutions, LLMs create solutions to strive
 towards and hope that their solution—their definition of right—is yours.
 
-<InlineFigure src={photo4} alt="Two car scenes with a CRT-headed computer driver: one confident with a human passenger entering a GPS route, one confused alone with a blank 'Enter destination' prompt" caption="Given a clear destination, models drive reliably; left to pick the destination themselves, they stall." />
+<InlineFigure src={photo4} mobileSrc={photo4Mobile} alt="Two car scenes with a CRT-headed computer driver: one confident with a human passenger entering a GPS route, one confused alone with a blank 'Enter destination' prompt" caption="Given a clear destination, models drive reliably; left to pick the destination themselves, they stall." />
 
 This explains why I trust frontier models with factual questions. There is one verifiable answer
 to "What is the capital of Bolivia?" and modern reasoning models work until they find and
@@ -108,7 +116,7 @@ Our choices when confronting competing values reveal our value preferences. LLMs
 little about these preferences. Even if they know that honesty is good and hurting people is
 bad, they do not know how we would weigh these values when they conflict.
 
-<InlineFigure src={photo5} alt="CRT-headed robot in a diner booth short-circuiting over a list of values when a man with a patchy haircut asks 'How do you like my haircut?'" caption="When values like honesty and kindness conflict, models don't know how we would weigh the trade-off." />
+<InlineFigure src={photo5} mobileSrc={photo5Mobile} alt="CRT-headed robot in a diner booth short-circuiting over a list of values when a man with a patchy haircut asks 'How do you like my haircut?'" caption="When values like honesty and kindness conflict, models don't know how we would weigh the trade-off." />
 
 This leads me to my heuristic for trusting models. I fully trust LLMs to accurately complete
 verifiable and well-defined tasks with clear right answers. Frontier models will persistently
@@ -132,7 +140,7 @@ This example raises two judgment calls:
 I do not hand these questions over to coding agents because there are no clear, verifiable
 answers.
 
-<InlineFigure src={photo6} alt="Woman sipping wine while hesitating with a pencil between two checkboxes labeled Good and Bad" caption="Subjective judgments force us to draw a line between 'good' and 'bad,' even for borderline cases." />
+<InlineFigure src={photo6} mobileSrc={photo6Mobile} alt="Woman sipping wine while hesitating with a pencil between two checkboxes labeled Good and Bad" caption="Subjective judgments force us to draw a line between 'good' and 'bad,' even for borderline cases." />
 
 Regarding the first question, you can make an argument that I should keep the bad data since it
 is in the publicly produced source data. Conversely, you can claim that I should not knowingly
@@ -157,7 +165,7 @@ In summary, questions remaining in human hands have these overlapping characteri
 There is a convenient property, however, about how non-verifiable tasks turn into verifiable
 ones: non-verifiable tasks become verifiable once humans provide clear guidance.
 
-<InlineFigure src={photo7} alt="Human hiker resting a hand on a backpack-wearing robot's shoulder and pointing toward the left branch of a forked dirt trail at sunset" caption="Once a human chooses which path to take, completing the hike becomes a verifiable task." />
+<InlineFigure src={photo7} mobileSrc={photo7Mobile} alt="Human hiker resting a hand on a backpack-wearing robot's shoulder and pointing toward the left branch of a forked dirt trail at sunset" caption="Once a human chooses which path to take, completing the hike becomes a verifiable task." />
 
 Let's return to my data-cleaning example. Once I make the two decisions about handling bad data,
 those issues become verifiable. Models can consistently and accurately implement my rules for
@@ -180,7 +188,7 @@ Implementation is hard, technical, and time-consuming work. It is also verifiabl
 this, LLMs do it better and faster than we do. Stripped of implementing decisions, we are left with
 making them.
 
-<InlineFigure src={photo8} alt="Female data scientist reclining thoughtfully on a leather office couch while a desktop computer at her desk hums intensely running Python code" caption="Stripped of implementation work, the data scientist's job is to think and make judgment calls while models execute." />
+<InlineFigure src={photo8} mobileSrc={photo8Mobile} alt="Female data scientist reclining thoughtfully on a leather office couch while a desktop computer at her desk hums intensely running Python code" caption="Stripped of implementation work, the data scientist's job is to think and make judgment calls while models execute." />
 
 The challenge is that many data scientists, myself included, gravitated to the field for the
 technical challenges. Now that models exceed almost all data scientists in this technical work,

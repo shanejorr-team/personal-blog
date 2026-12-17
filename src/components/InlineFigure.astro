@@ -4,6 +4,7 @@
  *
  * Features:
  * - Responsive images with multiple widths
+ * - Optional 3:2 mobile artwork paired with a 16:9 desktop image
  * - Modern formats (AVIF, WebP) with fallback
  * - Lazy loading for performance
  * - Dark mode support for figcaptions
@@ -17,11 +18,12 @@
  * <InlineFigure src={photo} alt="Description" caption="Optional caption" />
  * ```
  */
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
   src: ImageMetadata;
+  mobileSrc?: ImageMetadata;
   alt: string;
   caption?: string;
   loading?: 'lazy' | 'eager';
@@ -30,6 +32,7 @@ interface Props {
 
 const {
   src,
+  mobileSrc,
   alt,
   caption,
   loading = 'lazy',
@@ -46,21 +49,79 @@ const widths = [400, 800, 1200, 1792];
 // - Mobile: full width minus padding (100vw - 2rem)
 // - Tablet: full width minus padding
 // - Desktop: constrained to 896px (max-w-4xl) to match hero image width
-const sizes = '(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 2rem), 896px';
+const mobileMedia = '(max-width: 640px)';
+const sizes = `${mobileMedia} calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 2rem), 896px`;
+const formats = ['avif', 'webp'] as const;
+const quality = 90;
+const imageClass = `rounded-lg w-full ${className}`;
+
+const optimize = (image: ImageMetadata, format: 'avif' | 'webp' | 'png') => getImage({
+  src: image,
+  format,
+  widths: widths.filter(width => width <= image.width),
+  quality,
+});
+
+const [mobileImages, desktopImages, desktopFallback] = mobileSrc
+  ? await Promise.all([
+    Promise.all([...formats, 'png' as const].map(format => optimize(mobileSrc, format))),
+    Promise.all(formats.map(format => optimize(src, format))),
+    optimize(src, 'png'),
+  ])
+  : [[], [], undefined] as const;
 ---
 
 <figure class="max-w-4xl mx-auto">
-  <Picture
-    src={src}
-    alt={alt}
-    widths={widths}
-    sizes={sizes}
-    formats={['avif', 'webp']}
-    quality={90}
-    loading={loading}
-    class:list={['rounded-lg w-full', className]}
-  />
+  {desktopFallback ? (
+    <picture class="inline-figure-responsive">
+      {[
+        { images: mobileImages, media: mobileMedia },
+        { images: desktopImages, media: undefined },
+      ].flatMap(({ images, media }) => images.map(image => (
+        <source
+          media={media}
+          type={`image/${image.options.format}`}
+          srcset={image.srcSet.attribute || image.src}
+          sizes={sizes}
+        />
+      )))}
+      <img
+        src={desktopFallback.src}
+        srcset={desktopFallback.srcSet.attribute || undefined}
+        sizes={sizes}
+        width={src.width}
+        height={src.height}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        class={imageClass}
+      />
+    </picture>
+  ) : (
+    <Picture
+      src={src}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      formats={[...formats]}
+      quality={quality}
+      loading={loading}
+      class={imageClass}
+    />
+  )}
   {caption && (
     <figcaption>{caption}</figcaption>
   )}
 </figure>
+
+<style>
+  .inline-figure-responsive img {
+    aspect-ratio: 16 / 9;
+  }
+
+  @media (max-width: 640px) {
+    .inline-figure-responsive img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>
